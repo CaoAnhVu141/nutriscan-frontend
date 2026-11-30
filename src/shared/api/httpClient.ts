@@ -30,7 +30,9 @@ export class ApiError extends Error {
   }
 }
 
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL.replace(/\/$/, '')
+// const apiBaseUrl = import.meta.env.VITE_API_BASE_URL.replace(/\/$/, '')
+const rawBaseUrl = import.meta.env.VITE_API_BASE_URL ?? '/api/v1'
+const apiBaseUrl = rawBaseUrl.replace(/\/$/, '')
 const parsedTimeout = Number(import.meta.env.VITE_API_TIMEOUT)
 const requestTimeout = Number.isFinite(parsedTimeout) ? parsedTimeout : 10_000
 
