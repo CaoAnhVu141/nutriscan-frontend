@@ -2,6 +2,8 @@
 import { loginAccount } from '@/features/auth/api/authApi'
 import { ApiError } from '@/shared/api/httpClient'
 import { useState, type FormEvent } from 'react'
+import { useNavigate, useLocation, Link } from 'react-router-dom'
+import { useAuth } from '@/shared/auth/AuthContext'
 import {
   ArrowLeftIcon,
   BrandIcon,
@@ -26,6 +28,10 @@ export function LoginPage() {
     email?: string
     password?: string
   }>({})
+
+const { login } = useAuth()
+const navigate = useNavigate()
+const location = useLocation()
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -59,23 +65,25 @@ export function LoginPage() {
     setIsSubmitting(true)
 
     try {
-      const response = await loginAccount({
-        email: email.trim().toLowerCase(),
-        password,
-      })
+      const response = await loginAccount({ email, password })
+      if (response.data) {
+        await login(response.data.accessToken, response.data.refreshToken)
+        const from = (location.state as { from?: string } | null)?.from ?? '/'
+        navigate(from, { replace: true })
+      }
 
-      if (!response?.success || !response.data?.accessToken) {
-        setFormError(
-          response?.message ?? 'Đăng nhập thất bại.',
-        )
+            if (!response?.success || !response.data?.accessToken) {
+        setFormError(response?.message ?? 'Đăng nhập thất bại.')
         return
       }
 
-      setSuccessMessage(
-        'Xác thực thành công. Chức năng lưu phiên đang được phát triển.',
-      )
       setPassword('')
       setErrors({})
+
+      await login(response.data.accessToken, response.data.refreshToken)
+
+      const from = (location.state as { from?: string } | null)?.from ?? '/'
+      navigate(from, { replace: true })
     } catch (error) {
       if (error instanceof ApiError) {
         setFormError(error.message)
