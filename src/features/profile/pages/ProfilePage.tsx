@@ -1,0 +1,492 @@
+import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import {
+  EditFieldSheet,
+  type EditFieldConfig,
+} from '@/features/profile/components/EditFieldSheet'
+import {
+  ChipSelect,
+  ChipTagList,
+  LinkRow,
+  ProfileSection,
+  ValueRow,
+} from '@/features/profile/components/ProfileControls'
+import {
+  ACTIVITY_LEVEL_OPTIONS,
+  DIET_STYLE_OPTIONS,
+  GENDER_OPTIONS,
+  SPICE_LEVEL_OPTIONS,
+  WEIGHT_GOAL_OPTIONS,
+  calculateAge,
+  suggestDailyCalories,
+} from '@/features/profile/constants/profileOptions'
+import { useProfileSave } from '@/features/profile/hooks/useProfileSave'
+import {
+  replaceMyFavoriteCuisines,
+  replaceMyRestrictions,
+  updateMyAccount,
+  updateMyProfile,
+} from '@/features/user/api/userApi'
+import type {
+  IngredientRestriction,
+  UserProfile,
+} from '@/features/user/types/user'
+import { useAuth } from '@/shared/auth/AuthContext'
+import {
+  ArrowLeftIcon,
+  BookmarkIcon,
+  BulbIcon,
+  HistoryIcon,
+  LogoutIcon,
+} from '@/shared/components/Icons'
+import './ProfilePage.css'
+
+const EMPTY_PROFILE: UserProfile = {
+  gender: null,
+  birthDate: null,
+  heightCm: null,
+  weightKg: null,
+  activityLevel: null,
+  spiceLevel: null,
+  dietStyle: null,
+  weightGoal: null,
+  dailyCalorieGoal: null,
+  budgetPerMeal: null,
+}
+
+function formatDate(value: string | null): string {
+  if (!value) return 'Chưa đặt'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return 'Chưa đặt'
+  return date.toLocaleDateString('vi-VN')
+}
+
+function formatNumber(value: number | null, unit: string): string {
+  if (value === null) return 'Chưa đặt'
+  return `${value.toLocaleString('vi-VN')} ${unit}`
+}
+
+function initialsOf(fullName: string | null, email: string): string {
+  const source = fullName?.trim()
+  if (!source) return email.slice(0, 2).toUpperCase()
+
+  const words = source.split(/\s+/)
+  const letters =
+    words.length === 1 ? words[0].slice(0, 2) : words.at(-2)![0] + words.at(-1)![0]
+  return letters.toUpperCase()
+}
+
+function numberInRange(min: number, max: number, unit: string) {
+  return (raw: string): string | null => {
+    const parsed = Number(raw)
+    if (!raw || Number.isNaN(parsed)) return 'Vui lòng nhập một con số.'
+    if (parsed < min || parsed > max) {
+      return `Giá trị phải nằm trong khoảng ${min}–${max} ${unit}.`
+    }
+    return null
+  }
+}
+
+export function ProfilePage() {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+  const { save, isSaving, saveError, clearSaveError } = useProfileSave()
+
+  const [editing, setEditing] = useState<EditFieldConfig | null>(null)
+
+  const profile = user?.profile ?? EMPTY_PROFILE
+  const restrictions = useMemo(() => user?.restrictions ?? [], [user])
+
+  const allergies = useMemo(
+    () => restrictions.filter((item) => item.restrictionType === 'allergic'),
+    [restrictions],
+  )
+
+  const dislikes = useMemo(
+    () => restrictions.filter((item) => item.restrictionType === 'disliked'),
+    [restrictions],
+  )
+
+  const cuisines = useMemo(
+    () => (user?.favoriteCuisines ?? []).map((item) => item.cuisineName),
+    [user],
+  )
+
+  const age = calculateAge(profile.birthDate)
+  const suggestedCalories = suggestDailyCalories(profile)
+
+
+  const saveProfile = (payload: Partial<UserProfile>) =>
+    save(() => updateMyProfile(payload))
+
+  const saveRestrictions = (
+    items: Pick<IngredientRestriction, 'ingredientName' | 'restrictionType'>[],
+  ) =>
+    save(() =>
+      replaceMyRestrictions(
+        items.map(({ ingredientName, restrictionType }) => ({
+          ingredientName,
+          restrictionType,
+        })),
+      ),
+    )
+
+  const addRestriction = (
+    name: string,
+    restrictionType: IngredientRestriction['restrictionType'],
+  ) => {
+    const exists = restrictions.some(
+      (item) =>
+        item.ingredientName.toLowerCase() === name.toLowerCase() &&
+        item.restrictionType === restrictionType,
+    )
+    if (exists) return Promise.resolve(true)
+
+    return saveRestrictions([...restrictions, { ingredientName: name, restrictionType }])
+  }
+
+  const removeRestriction = (
+    name: string,
+    restrictionType: IngredientRestriction['restrictionType'],
+  ) =>
+    saveRestrictions(
+      restrictions.filter(
+        (item) =>
+          !(item.ingredientName === name && item.restrictionType === restrictionType),
+      ),
+    )
+
+  const saveCuisines = (names: string[]) =>
+    save(() => replaceMyFavoriteCuisines(names))
+
+  const submitEdit = async (raw: string) => {
+    if (!editing) return
+
+    let ok = false
+
+    switch (editing.key) {
+      case 'fullName':
+        ok = await save(() => updateMyAccount({ fullName: raw }))
+        break
+      case 'birthDate':
+        ok = await saveProfile({ birthDate: raw })
+        break
+      case 'heightCm':
+        ok = await saveProfile({ heightCm: Number(raw) })
+        break
+      case 'weightKg':
+        ok = await saveProfile({ weightKg: Number(raw) })
+        break
+      case 'dailyCalorieGoal':
+        ok = await saveProfile({ dailyCalorieGoal: Number(raw) })
+        break
+      case 'budgetPerMeal':
+        ok = await saveProfile({ budgetPerMeal: Number(raw) })
+        break
+      case 'allergic':
+        ok = await addRestriction(raw, 'allergic')
+        break
+      case 'disliked':
+        ok = await addRestriction(raw, 'disliked')
+        break
+      case 'cuisine':
+        ok = cuisines.some((name) => name.toLowerCase() === raw.toLowerCase())
+          ? true
+          : await saveCuisines([...cuisines, raw])
+        break
+    }
+
+    if (ok) setEditing(null)
+  }
+
+  const requireText = (raw: string) => (raw ? null : 'Vui lòng nhập nội dung.')
+
+  if (!user) return null
+
+  return (
+    <main className="app-shell">
+      <section className="profile-page" aria-labelledby="profile-title">
+        <header className="profile-header">
+          <button
+            type="button"
+            className="back-button"
+            aria-label="Quay lại"
+            onClick={() => navigate(-1)}
+          >
+            <ArrowLeftIcon className="icon" width={20} height={20} />
+          </button>
+          <h1 id="profile-title" className="profile-title">
+            Hồ sơ cá nhân
+          </h1>
+          {isSaving ? (
+            <span className="profile-saving" role="status">
+              Đang lưu…
+            </span>
+          ) : null}
+        </header>
+
+        {saveError ? (
+          <p className="form-alert" role="alert" onClick={clearSaveError}>
+            {saveError}
+          </p>
+        ) : null}
+
+        <div className="profile-card profile-account">
+          <span className="profile-avatar" aria-hidden="true">
+            {initialsOf(user.fullName, user.email)}
+          </span>
+          <span className="profile-account-info">
+            <span className="profile-account-name">
+              {user.fullName ?? 'Chưa đặt tên'}
+            </span>
+            <span className="profile-account-email">{user.email}</span>
+          </span>
+          <button
+            type="button"
+            className="ghost-button"
+            onClick={() =>
+              setEditing({
+                key: 'fullName',
+                title: 'Họ và tên',
+                inputType: 'text',
+                initialValue: user.fullName ?? '',
+                placeholder: 'Nguyễn Văn A',
+                validate: requireText,
+              })
+            }
+          >
+            Sửa
+          </button>
+        </div>
+
+        <ProfileSection title="Khẩu vị & chế độ ăn">
+          <ChipSelect
+            label="Độ cay"
+            options={SPICE_LEVEL_OPTIONS}
+            value={profile.spiceLevel}
+            onChange={(value) => void saveProfile({ spiceLevel: value })}
+          />
+          <ChipSelect
+            label="Chế độ ăn"
+            options={DIET_STYLE_OPTIONS}
+            value={profile.dietStyle}
+            onChange={(value) => void saveProfile({ dietStyle: value })}
+          />
+          <ChipTagList
+            label="Dị ứng"
+            hint="AI sẽ loại bỏ hoàn toàn"
+            tone="danger"
+            items={allergies.map((item) => item.ingredientName)}
+            onRemove={(name) => void removeRestriction(name, 'allergic')}
+            onAdd={() =>
+              setEditing({
+                key: 'allergic',
+                title: 'Thêm nguyên liệu dị ứng',
+                inputType: 'text',
+                initialValue: '',
+                placeholder: 'Hải sản, đậu phộng…',
+                validate: requireText,
+              })
+            }
+          />
+          <ChipTagList
+            label="Không thích"
+            hint="AI sẽ hạn chế dùng"
+            tone="neutral"
+            items={dislikes.map((item) => item.ingredientName)}
+            onRemove={(name) => void removeRestriction(name, 'disliked')}
+            onAdd={() =>
+              setEditing({
+                key: 'disliked',
+                title: 'Thêm nguyên liệu không thích',
+                inputType: 'text',
+                initialValue: '',
+                placeholder: 'Hành tây, mướp đắng…',
+                validate: requireText,
+              })
+            }
+          />
+          <ChipTagList
+            label="Ẩm thực yêu thích"
+            tone="primary"
+            items={cuisines}
+            onRemove={(name) =>
+              void saveCuisines(cuisines.filter((item) => item !== name))
+            }
+            onAdd={() =>
+              setEditing({
+                key: 'cuisine',
+                title: 'Thêm ẩm thực yêu thích',
+                inputType: 'text',
+                initialValue: '',
+                placeholder: 'Việt Nam, Hàn Quốc…',
+                validate: requireText,
+              })
+            }
+          />
+        </ProfileSection>
+
+        <ProfileSection title="Thông tin cơ thể">
+          <ChipSelect
+            label="Giới tính"
+            options={GENDER_OPTIONS}
+            value={profile.gender}
+            onChange={(value) => void saveProfile({ gender: value })}
+          />
+          <div className="profile-rows">
+            <ValueRow
+              label="Ngày sinh"
+              value={formatDate(profile.birthDate)}
+              note={age === null ? undefined : `${age} tuổi`}
+              onClick={() =>
+                setEditing({
+                  key: 'birthDate',
+                  title: 'Ngày sinh',
+                  inputType: 'date',
+                  initialValue: profile.birthDate?.slice(0, 10) ?? '',
+                  validate: (raw) => (raw ? null : 'Vui lòng chọn ngày sinh.'),
+                })
+              }
+            />
+            <ValueRow
+              label="Chiều cao"
+              value={formatNumber(profile.heightCm, 'cm')}
+              onClick={() =>
+                setEditing({
+                  key: 'heightCm',
+                  title: 'Chiều cao',
+                  inputType: 'number',
+                  initialValue: profile.heightCm?.toString() ?? '',
+                  unit: 'cm',
+                  validate: numberInRange(1, 300, 'cm'),
+                })
+              }
+            />
+            <ValueRow
+              label="Cân nặng"
+              value={formatNumber(profile.weightKg, 'kg')}
+              onClick={() =>
+                setEditing({
+                  key: 'weightKg',
+                  title: 'Cân nặng',
+                  inputType: 'number',
+                  initialValue: profile.weightKg?.toString() ?? '',
+                  unit: 'kg',
+                  validate: numberInRange(1, 500, 'kg'),
+                })
+              }
+            />
+          </div>
+          <ChipSelect
+            label="Mức vận động"
+            options={ACTIVITY_LEVEL_OPTIONS}
+            value={profile.activityLevel}
+            onChange={(value) => void saveProfile({ activityLevel: value })}
+          />
+        </ProfileSection>
+
+        <ProfileSection title="Mục tiêu & chỉ số">
+          <ChipSelect
+            label="Mục tiêu cân nặng"
+            options={WEIGHT_GOAL_OPTIONS}
+            value={profile.weightGoal}
+            onChange={(value) => void saveProfile({ weightGoal: value })}
+          />
+          <div className="profile-rows">
+            <ValueRow
+              label="Calo mỗi ngày"
+              value={formatNumber(profile.dailyCalorieGoal, 'kcal')}
+              onClick={() =>
+                setEditing({
+                  key: 'dailyCalorieGoal',
+                  title: 'Calo mỗi ngày',
+                  inputType: 'number',
+                  initialValue: profile.dailyCalorieGoal?.toString() ?? '',
+                  unit: 'kcal',
+                  validate: numberInRange(500, 10000, 'kcal'),
+                })
+              }
+            />
+          </div>
+
+          {suggestedCalories === null ? null : (
+            <>
+              <div className="calorie-hint">
+                <BulbIcon className="icon" width={16} height={16} />
+                <span className="calorie-hint-text">
+                  Gợi ý từ cơ thể bạn: {suggestedCalories.toLocaleString('vi-VN')} kcal
+                </span>
+                <button
+                  type="button"
+                  className="calorie-hint-apply"
+                  disabled={isSaving}
+                  onClick={() =>
+                    void saveProfile({ dailyCalorieGoal: suggestedCalories })
+                  }
+                >
+                  Dùng
+                </button>
+              </div>
+              <p className="profile-note">
+                Tính từ BMR theo giới tính, tuổi, cân nặng, chiều cao × hệ số vận
+                động, điều chỉnh theo mục tiêu.
+              </p>
+            </>
+          )}
+
+          <div className="profile-rows">
+            <ValueRow
+              label="Ngân sách mỗi bữa"
+              value={
+                profile.budgetPerMeal === null
+                  ? 'Chưa đặt'
+                  : `${profile.budgetPerMeal.toLocaleString('vi-VN')}đ`
+              }
+              onClick={() =>
+                setEditing({
+                  key: 'budgetPerMeal',
+                  title: 'Ngân sách mỗi bữa',
+                  inputType: 'number',
+                  initialValue: profile.budgetPerMeal?.toString() ?? '',
+                  unit: 'đ',
+                  validate: numberInRange(0, 100_000_000, 'đ'),
+                })
+              }
+            />
+          </div>
+        </ProfileSection>
+
+        <div className="profile-card profile-links">
+          <LinkRow
+            icon={<BookmarkIcon className="icon" width={19} height={19} />}
+            label="Công thức đã lưu"
+            count={0}
+          />
+          <LinkRow
+            icon={<HistoryIcon className="icon" width={19} height={19} />}
+            label="Lịch sử nấu ăn"
+            count={0}
+          />
+          <LinkRow
+            icon={<LogoutIcon className="icon" width={19} height={19} />}
+            label="Đăng xuất"
+            tone="danger"
+            onClick={logout}
+          />
+        </div>
+      </section>
+
+      {editing ? (
+        <EditFieldSheet
+          config={editing}
+          isSaving={isSaving}
+          onSubmit={(raw) => void submitEdit(raw)}
+          onClose={() => {
+            clearSaveError()
+            setEditing(null)
+          }}
+        />
+      ) : null}
+    </main>
+  )
+}
