@@ -1,13 +1,11 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
+import { HomePage } from '@/features/home/pages/HomePage'
 import { ProfilePage } from '@/features/profile/pages/ProfilePage'
+import { PlaceholderPage } from '@/shared/components/PlaceholderPage'
 import { GuestOnlyRoute, ProtectedRoute } from '@/shared/components/ProtectedRoute'
 import './App.css'
-
-function HomePage() {
-  return <div style={{ padding: 24 }}>Trang chủ — sẽ làm sau</div>
-}
 
 export default function App() {
   return (
@@ -20,6 +18,10 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/recipes" element={<PlaceholderPage title="Công thức" />} />
+        <Route path="/scan" element={<PlaceholderPage title="Quét" />} />
+        <Route path="/nutrition" element={<PlaceholderPage title="Dinh dưỡng" />} />
+        <Route path="/pantry" element={<PlaceholderPage title="Tủ đồ" />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

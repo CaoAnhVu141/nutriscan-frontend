@@ -153,3 +153,47 @@ export function BulbIcon(props: IconProps) {
     </svg>
   )
 }
+
+export function HomeIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...iconDefaults} {...props}>
+      <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z" />
+      <path d="M9.5 20v-5h5v5" />
+    </svg>
+  )
+}
+
+export function RecipeIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...iconDefaults} {...props}>
+      <path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6.5A1.5 1.5 0 0 1 5 19.5Z" />
+      <path d="M5 17.5h14M9 7h6M9 10.5h6" />
+    </svg>
+  )
+}
+
+export function ScanIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...iconDefaults} {...props}>
+      <path d="M4 9V6a2 2 0 0 1 2-2h3M20 9V6a2 2 0 0 0-2-2h-3M4 15v3a2 2 0 0 0 2 2h3M20 15v3a2 2 0 0 1-2 2h-3" />
+      <path d="M4 12h16" />
+    </svg>
+  )
+}
+
+export function NutritionIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...iconDefaults} {...props}>
+      <path d="M5 20V12M12 20V5M19 20v-5" />
+    </svg>
+  )
+}
+
+export function PantryIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...iconDefaults} {...props}>
+      <rect x="5" y="3" width="14" height="18" rx="2" />
+      <path d="M5 11h14M9 7.5v1M9 14.5v1" />
+    </svg>
+  )
+}

@@ -1,0 +1,121 @@
+
+.home-page {
+  min-height: 100dvh;
+  padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  background: var(--color-surface-muted);
+}
+
+
+.home-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: calc(32px + env(safe-area-inset-top)) 20px 38px;
+  overflow: hidden;
+  color: var(--color-white);
+  background: linear-gradient(
+    158deg,
+    #1cb257 0%,
+    var(--color-primary) 46%,
+    var(--color-primary-dark) 100%
+  );
+}
+
+/* Quầng sáng mờ góc trên phải, tạo chiều sâu cho mảng xanh phẳng. */
+.home-hero::after {
+  position: absolute;
+  top: -60px;
+  right: -40px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  content: '';
+  pointer-events: none;
+}
+
+.home-hero-text {
+  position: relative;
+  min-width: 0;
+}
+
+.home-greeting {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.home-question {
+  margin: 8px 0 0;
+  color: var(--color-white);
+  font-size: clamp(1.625rem, 7.5vw, 1.9375rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.home-avatar {
+  position: relative;
+  display: grid;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  color: var(--color-white);
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition:
+    background-color var(--motion-fast),
+    transform var(--motion-fast);
+}
+
+.home-avatar:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.home-avatar:active {
+  transform: scale(0.94);
+}
+
+.home-avatar:focus-visible {
+  outline: 3px solid var(--color-white);
+  outline-offset: 3px;
+}
+
+
+.home-body {
+  padding: 20px;
+}
+
+.home-placeholder {
+  display: grid;
+  min-height: 180px;
+  margin: 0;
+  place-items: center;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 16px;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  font-size: 0.875rem;
+}
+
+@media (min-width: 431px) {
+  .home-page {
+    min-height: calc(100dvh - 48px);
+  }
+}
