@@ -60,8 +60,3 @@
   white-space: nowrap;
 }
 
-@media (min-width: 431px) {
-  .bottom-nav {
-    border-radius: 0 0 24px 24px;
-  }
-}
