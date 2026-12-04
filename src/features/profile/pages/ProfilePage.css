@@ -1,0 +1,382 @@
+/* NutriScan - Profile Page */
+
+.profile-page {
+  min-height: 100dvh;
+  padding: max(20px, env(safe-area-inset-top)) 16px
+    max(28px, env(safe-area-inset-bottom));
+  background: var(--color-surface-muted);
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.profile-header .back-button {
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.profile-title {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+/* --- Card dùng chung --- */
+
+.profile-card {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.profile-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.profile-avatar {
+  display: grid;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 14px;
+  color: var(--color-success-dark);
+  background: var(--color-primary-soft);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.profile-account-info {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.profile-account-name {
+  color: var(--color-heading);
+  font-size: 0.9375rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.profile-account-email,
+.profile-section-title {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ghost-button {
+  flex: 0 0 auto;
+  padding: 7px 15px;
+  border: 1px solid var(--color-success-border);
+  border-radius: 999px;
+  color: var(--color-success-dark);
+  background: var(--color-surface);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--motion-fast);
+}
+
+.ghost-button:hover {
+  background: var(--color-primary-soft);
+}
+
+/* --- Nhóm có tiêu đề --- */
+
+.profile-section {
+  margin-bottom: 22px;
+}
+
+.profile-section-title {
+  margin: 0 0 9px 4px;
+  color: var(--color-heading);
+  font-size: 0.9375rem;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+}
+
+.profile-field {
+  display: grid;
+  gap: 9px;
+}
+
+.profile-field-label {
+  color: var(--color-text);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.profile-field-hint {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+/* --- Chip --- */
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast);
+}
+
+.chip:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-muted);
+}
+
+.chip[data-selected='true'] {
+  border-color: var(--color-primary);
+  color: var(--color-white);
+  background: var(--color-primary);
+}
+
+.chip[data-selected='true']:hover {
+  background: var(--color-primary-dark);
+}
+
+.chip-tag {
+  padding-right: 8px;
+  cursor: default;
+}
+
+.chip-tag[data-tone='danger'] {
+  border-color: var(--color-error-border);
+  color: var(--color-error-dark);
+  background: var(--color-error-soft);
+}
+
+.chip-tag[data-tone='neutral'] {
+  border-color: var(--color-border);
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+}
+
+.chip-tag[data-tone='primary'] {
+  border-color: var(--color-success-border);
+  color: var(--color-success-dark);
+  background: var(--color-primary-soft);
+}
+
+.chip-remove {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0.65;
+  transition: opacity var(--motion-fast);
+}
+
+.chip-remove:hover {
+  opacity: 1;
+}
+
+.chip-add {
+  border-style: dashed;
+  color: var(--color-text-muted);
+}
+
+/* --- Dòng label / value --- */
+
+.profile-rows {
+  display: grid;
+}
+
+.profile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.profile-rows > .profile-row:first-child {
+  border-top: 0;
+}
+
+.profile-row:hover .profile-row-value {
+  color: var(--color-primary-dark);
+}
+
+.profile-row-label {
+  color: var(--color-text);
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+
+.profile-row-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--color-heading);
+  font-size: 0.875rem;
+  font-weight: 750;
+  transition: color var(--motion-fast);
+}
+
+.profile-row-note {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* --- Gợi ý calo --- */
+
+.calorie-hint {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 12px;
+  border: 1px solid var(--color-success-border);
+  border-radius: 12px;
+  color: var(--color-success-dark);
+  background: var(--color-primary-soft);
+}
+
+.calorie-hint-text {
+  flex: 1;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.calorie-hint-apply {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  color: var(--color-success-dark);
+  background: transparent;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 750;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.profile-note {
+  margin: -6px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* --- Dòng điều hướng cuối trang --- */
+
+.profile-links {
+  gap: 0;
+  padding: 4px 16px;
+}
+
+.profile-link-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.profile-links > .profile-link-row:first-child {
+  border-top: 0;
+}
+
+.profile-link-row[data-tone='danger'] {
+  color: var(--color-error);
+}
+
+.profile-link-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--color-icon);
+}
+
+.profile-link-row[data-tone='danger'] .profile-link-icon {
+  color: inherit;
+}
+
+.profile-link-label {
+  flex: 1;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.profile-link-count {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.profile-link-chevron {
+  flex: 0 0 auto;
+  color: var(--color-border-strong);
+}
+
+@media (min-width: 431px) {
+  .profile-page {
+    min-height: calc(100dvh - 48px);
+    padding-inline: 20px;
+  }
+}
