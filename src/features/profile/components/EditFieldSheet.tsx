@@ -25,15 +25,43 @@ export function EditFieldSheet({
   const [value, setValue] = useState(config.initialValue)
   const [error, setError] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
+  const formRef = useRef<HTMLFormElement>(null)
 
   useEffect(() => {
     inputRef.current?.focus()
   }, [])
 
   useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null
+    return () => opener?.focus?.()
+  }, [])
+
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') {
+        onClose()
+        return
+      }
+
+      if (event.key !== 'Tab') return
+
+      const focusables = formRef.current?.querySelectorAll<HTMLElement>(
+        'input, button:not(:disabled)',
+      )
+      if (!focusables?.length) return
+
+      const first = focusables[0]
+      const last = focusables[focusables.length - 1]
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
+
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [onClose])
@@ -55,6 +83,7 @@ export function EditFieldSheet({
   return (
     <div className="sheet-backdrop" role="presentation" onClick={onClose}>
       <form
+        ref={formRef}
         className="sheet"
         role="dialog"
         aria-modal="true"
