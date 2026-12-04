@@ -36,6 +36,7 @@ import {
   ArrowLeftIcon,
   BookmarkIcon,
   BulbIcon,
+  CloseIcon,
   HistoryIcon,
   LogoutIcon,
 } from '@/shared/components/Icons'
@@ -94,7 +95,9 @@ export function ProfilePage() {
 
   const [editing, setEditing] = useState<EditFieldConfig | null>(null)
 
-  const profile = user?.profile ?? EMPTY_PROFILE
+  const [pending, setPending] = useState<Partial<UserProfile>>({})
+
+  const profile = { ...(user?.profile ?? EMPTY_PROFILE), ...pending }
   const restrictions = useMemo(() => user?.restrictions ?? [], [user])
 
   const allergies = useMemo(
@@ -116,8 +119,19 @@ export function ProfilePage() {
   const suggestedCalories = suggestDailyCalories(profile)
 
 
-  const saveProfile = (payload: Partial<UserProfile>) =>
-    save(() => updateMyProfile(payload))
+  const saveProfile = async (payload: Partial<UserProfile>) => {
+    setPending((current) => ({ ...current, ...payload }))
+    const ok = await save(() => updateMyProfile(payload))
+
+    // Thành công thì user mới đã về; thất bại thì trả lại giá trị cũ.
+    setPending((current) => {
+      const next = { ...current }
+      for (const key of Object.keys(payload)) delete next[key as keyof UserProfile]
+      return next
+    })
+
+    return ok
+  }
 
   const saveRestrictions = (
     items: Pick<IngredientRestriction, 'ingredientName' | 'restrictionType'>[],
@@ -218,17 +232,27 @@ export function ProfilePage() {
           <h1 id="profile-title" className="profile-title">
             Hồ sơ cá nhân
           </h1>
-          {isSaving ? (
-            <span className="profile-saving" role="status">
-              Đang lưu…
-            </span>
-          ) : null}
+          <span
+            className="profile-saving"
+            role="status"
+            data-visible={isSaving}
+          >
+            Đang lưu…
+          </span>
         </header>
 
         {saveError ? (
-          <p className="form-alert" role="alert" onClick={clearSaveError}>
-            {saveError}
-          </p>
+          <div className="form-alert profile-alert" role="alert">
+            <span>{saveError}</span>
+            <button
+              type="button"
+              className="profile-alert-close"
+              aria-label="Đóng thông báo"
+              onClick={clearSaveError}
+            >
+              <CloseIcon className="icon" width={15} height={15} />
+            </button>
+          </div>
         ) : null}
 
         <div className="profile-card profile-account">

@@ -140,9 +140,10 @@
 
 .chip {
   display: inline-flex;
+  min-height: 38px;
   align-items: center;
   gap: 5px;
-  padding: 8px 14px;
+  padding: 8px 15px;
   border: 1px solid var(--color-border);
   border-radius: 999px;
   color: var(--color-text);
@@ -155,22 +156,30 @@
   transition:
     background-color var(--motion-fast),
     border-color var(--motion-fast),
-    color var(--motion-fast);
+    color var(--motion-fast),
+    transform var(--motion-fast);
 }
 
-.chip:hover {
-  border-color: var(--color-border-strong);
-  background: var(--color-surface-muted);
+@media (hover: hover) {
+  .chip:hover {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface-muted);
+  }
+
+  .chip[data-selected='true']:hover {
+    background: var(--color-primary-dark);
+  }
+}
+
+/* Phản hồi chạm tức thì — không dùng :hover vì màn cảm ứng không có. */
+button.chip:active {
+  transform: scale(0.96);
 }
 
 .chip[data-selected='true'] {
   border-color: var(--color-primary);
   color: var(--color-white);
   background: var(--color-primary);
-}
-
-.chip[data-selected='true']:hover {
-  background: var(--color-primary-dark);
 }
 
 .chip-tag {
@@ -196,10 +205,12 @@
   background: var(--color-primary-soft);
 }
 
+/* Vùng chạm 26px nhưng margin âm để không nới rộng chip. */
 .chip-remove {
   display: grid;
-  width: 18px;
-  height: 18px;
+  width: 26px;
+  height: 26px;
+  margin: -4px -6px -4px -2px;
   padding: 0;
   place-items: center;
   border: 0;
@@ -207,11 +218,15 @@
   color: inherit;
   background: transparent;
   cursor: pointer;
-  opacity: 0.65;
-  transition: opacity var(--motion-fast);
+  opacity: 0.6;
+  transition:
+    opacity var(--motion-fast),
+    background-color var(--motion-fast);
 }
 
-.chip-remove:hover {
+.chip-remove:hover,
+.chip-remove:active {
+  background: rgba(7, 23, 14, 0.08);
   opacity: 1;
 }
 
@@ -226,13 +241,15 @@
   display: grid;
 }
 
+/* Tràn ra mép card để gạch ngang và nền khi chạm chạy hết chiều rộng. */
 .profile-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  width: 100%;
-  padding: 13px 0;
+  width: calc(100% + 32px);
+  margin-inline: -16px;
+  padding: 13px 16px;
   border: 0;
   border-top: 1px solid var(--color-border);
   color: inherit;
@@ -249,6 +266,12 @@
 
 .profile-row:hover .profile-row-value {
   color: var(--color-primary-dark);
+}
+
+/* Nền sáng lên khi chạm, bù lại việc mobile không có hover. */
+.profile-row:active,
+.profile-link-row:active {
+  background: var(--color-surface-muted);
 }
 
 .profile-row-label {
@@ -294,17 +317,32 @@
 }
 
 .calorie-hint-apply {
+  display: inline-flex;
   flex: 0 0 auto;
-  padding: 0;
-  border: 0;
+  min-height: 32px;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--color-success-border);
+  border-radius: 999px;
   color: var(--color-success-dark);
-  background: transparent;
+  background: var(--color-surface);
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 750;
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  touch-action: manipulation;
+  transition:
+    background-color var(--motion-fast),
+    transform var(--motion-fast);
+}
+
+.calorie-hint-apply:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.calorie-hint-apply:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .profile-note {
@@ -326,8 +364,9 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  width: 100%;
-  padding: 14px 0;
+  width: calc(100% + 32px);
+  margin-inline: -16px;
+  padding: 14px 16px;
   border: 0;
   border-top: 1px solid var(--color-border);
   color: var(--color-text);
@@ -383,16 +422,47 @@
 
 
 
+/* Luôn có mặt trong DOM, chỉ mờ đi — tránh đẩy tiêu đề khi lưu. */
 .profile-saving {
   margin-left: auto;
   color: var(--color-text-muted);
   font-size: 0.75rem;
   font-weight: 600;
+  opacity: 0;
+  transition: opacity var(--motion-normal);
 }
 
-.profile-page .form-alert {
+.profile-saving[data-visible='true'] {
+  opacity: 1;
+}
+
+.profile-alert {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
   margin-bottom: 16px;
+}
+
+.profile-alert-close {
+  display: grid;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  margin: -4px -4px -4px 0;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: transparent;
   cursor: pointer;
+  opacity: 0.7;
+}
+
+.profile-alert-close:hover {
+  background: rgba(198, 40, 40, 0.1);
+  opacity: 1;
 }
 
 
@@ -404,7 +474,8 @@
   align-items: flex-end;
   justify-content: center;
   padding: 16px;
-  background: rgba(7, 23, 14, 0.38);
+  background: rgba(7, 23, 14, 0.52);
+  overscroll-behavior: contain;
   animation: sheetFadeIn var(--motion-normal);
 }
 
@@ -412,7 +483,7 @@
   display: grid;
   width: min(100%, var(--phone-max-width));
   gap: 14px;
-  padding: 20px;
+  padding: 20px 20px max(20px, env(safe-area-inset-bottom));
   border-radius: 20px;
   background: var(--color-surface);
   box-shadow: var(--shadow-phone);
