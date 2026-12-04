@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import type { ChipOption } from '@/features/profile/constants/profileOptions'
 import { ChevronRightIcon, CloseIcon, PlusIcon } from '@/shared/components/Icons'
 
-/** Khối nội dung có tiêu đề ngoài card, giống các nhóm trong mockup. */
 export function ProfileSection({
   title,
   children,
@@ -18,7 +17,6 @@ export function ProfileSection({
   )
 }
 
-/** Nhãn nhỏ phía trên một nhóm lựa chọn, kèm chú thích tuỳ chọn. */
 export function FieldGroup({
   label,
   hint,
@@ -39,7 +37,6 @@ export function FieldGroup({
   )
 }
 
-/** Nhóm chip chọn một giá trị (độ cay, chế độ ăn, giới tính…). */
 export function ChipSelect<TValue extends string>({
   label,
   hint,
@@ -73,7 +70,6 @@ export function ChipSelect<TValue extends string>({
   )
 }
 
-/** Danh sách chip tự nhập được (dị ứng, không thích, ẩm thực yêu thích). */
 export function ChipTagList({
   label,
   hint,
@@ -114,7 +110,6 @@ export function ChipTagList({
   )
 }
 
-/** Dòng label — value, bấm vào để sửa. */
 export function ValueRow({
   label,
   value,
@@ -137,7 +132,6 @@ export function ValueRow({
   )
 }
 
-/** Dòng điều hướng có icon và số đếm ở cuối trang. */
 export function LinkRow({
   icon,
   label,
