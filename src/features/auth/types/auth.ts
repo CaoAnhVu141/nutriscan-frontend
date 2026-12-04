@@ -17,3 +17,12 @@ export interface ApiResponse<T> {
   message: string | null
   data: T | null
 }
+export interface LoginPayload {
+  email: string
+  password: string
+}
+
+export interface LoginResponse {
+  accessToken: string
+  refreshToken: string
+}

@@ -1,0 +1,136 @@
+
+/* NutriScan - Login Page */
+
+.login-page {
+  animation: loginFadeIn 0.4s ease-out;
+}
+
+.login-page .page-heading {
+  margin-bottom: 28px;
+}
+
+.login-page .page-heading h1 {
+  letter-spacing: -0.8px;
+}
+
+.login-page .login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.login-page .input-shell {
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.login-page .input-shell:focus-within {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+}
+
+.login-page .input-shell[data-invalid="true"] {
+  border-color: #dc2626;
+}
+
+.login-page .login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.login-page .remember-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.login-page .remember-label input {
+  width: 16px;
+  height: 16px;
+  accent-color: #16a34a;
+  cursor: pointer;
+}
+
+.login-page .forgot-password {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #15803d;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-page .forgot-password:hover {
+  text-decoration: underline;
+}
+
+.login-page .primary-button {
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.login-page .primary-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(22, 163, 74, 0.18);
+}
+
+.login-page .primary-button:active {
+  transform: translateY(0);
+}
+
+.login-page .login-prompt {
+  margin-top: 26px;
+  text-align: center;
+}
+
+@keyframes loginFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 380px) {
+  .login-page .login-options {
+    font-size: 12px;
+  }
+
+  .login-page .forgot-password {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-page {
+    animation: none;
+  }
+
+  .login-page .primary-button {
+    transition: none;
+  }
+}
+.login-page .input-shell input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.login-page .input-shell:focus-within {
+  border-color: #489d4c;
+  box-shadow: 0 0 0 3px rgba(72, 157, 76, 0.12);
+}
+
+.login-page .login-form {
+  gap: 16px;
+}
+
+.login-page .page-heading {
+  margin-bottom: 20px;
+}
