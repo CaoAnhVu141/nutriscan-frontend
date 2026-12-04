@@ -1,0 +1,95 @@
+
+.home-page {
+  min-height: 100dvh;
+  padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  background: var(--color-surface-muted);
+}
+
+
+.home-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: max(22px, env(safe-area-inset-top)) 20px 24px;
+  border-radius: 0 0 24px 24px;
+  color: var(--color-white);
+  background: var(--color-primary);
+}
+
+.home-hero-text {
+  min-width: 0;
+}
+
+.home-greeting {
+  margin: 0;
+  color: var(--color-white);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  opacity: 0.92;
+}
+
+.home-question {
+  margin: 6px 0 0;
+  color: var(--color-white);
+  font-size: clamp(1.5rem, 7vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.home-avatar {
+  display: grid;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  color: var(--color-white);
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition:
+    background-color var(--motion-fast),
+    transform var(--motion-fast);
+}
+
+.home-avatar:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.home-avatar:active {
+  transform: scale(0.94);
+}
+
+.home-avatar:focus-visible {
+  outline: 3px solid var(--color-white);
+  outline-offset: 3px;
+}
+
+
+.home-body {
+  padding: 20px;
+}
+
+.home-placeholder {
+  display: grid;
+  min-height: 180px;
+  margin: 0;
+  place-items: center;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 16px;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  font-size: 0.875rem;
+}
+
+@media (min-width: 431px) {
+  .home-page {
+    min-height: calc(100dvh - 48px);
+  }
+}
