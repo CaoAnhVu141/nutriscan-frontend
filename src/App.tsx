@@ -1,18 +1,26 @@
-import { useEffect } from 'react'
-import { RegisterPage } from '@/features/auth/pages/RegisterPage'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
+import { RegisterPage } from '@/features/auth/pages/RegisterPage'
+import { GuestOnlyRoute, ProtectedRoute } from '@/shared/components/ProtectedRoute'
 import './App.css'
 
-function App() {
-  const isLogin = window.location.pathname === '/login'
-
-  useEffect(() => {
-    document.title = isLogin
-      ? 'Đăng nhập | NutriScan'
-      : 'Đăng ký | NutriScan'
-  }, [isLogin])
-
-  return isLogin ? <LoginPage /> : <RegisterPage />
+function HomePage() {
+  return <div style={{ padding: 24 }}>Trang chủ — sẽ làm sau</div>
 }
 
-export default App
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<GuestOnlyRoute />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+      </Route>
+
+      <Route element={<ProtectedRoute />}>
+        <Route path="/" element={<HomePage />} />
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}
