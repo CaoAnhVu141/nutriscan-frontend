@@ -1,7 +1,7 @@
 
 import { loginAccount } from '@/features/auth/api/authApi'
 import { ApiError } from '@/shared/api/httpClient'
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/shared/auth/AuthContext'
 import {
@@ -23,6 +23,11 @@ export function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [successMessage, setSuccessMessage] = useState('')
   const [formError, setFormError] = useState('')
+  const alertRef = useRef<HTMLParagraphElement>(null)
+
+  const focusAlert = () => {
+    window.requestAnimationFrame(() => alertRef.current?.focus())
+  }
 
   const [errors, setErrors] = useState<{
     email?: string
@@ -59,6 +64,10 @@ const location = useLocation()
     setErrors(nextErrors)
 
     if (Object.keys(nextErrors).length > 0) {
+      const firstInvalid = nextErrors.email ? 'login-email' : 'login-password'
+      window.requestAnimationFrame(() =>
+        document.getElementById(firstInvalid)?.focus(),
+      )
       return
     }
 
@@ -66,14 +75,10 @@ const location = useLocation()
 
     try {
       const response = await loginAccount({ email, password })
-      if (response.data) {
-        await login(response.data.accessToken, response.data.refreshToken)
-        const from = (location.state as { from?: string } | null)?.from ?? '/'
-        navigate(from, { replace: true })
-      }
 
-            if (!response?.success || !response.data?.accessToken) {
+      if (!response?.success || !response.data?.accessToken) {
         setFormError(response?.message ?? 'Đăng nhập thất bại.')
+        focusAlert()
         return
       }
 
@@ -109,6 +114,8 @@ const location = useLocation()
           'Đã xảy ra lỗi không mong muốn. Vui lòng thử lại.',
         )
       }
+
+      focusAlert()
     } finally {
       setIsSubmitting(false)
     }
@@ -163,7 +170,7 @@ const location = useLocation()
           noValidate
         >
           {formError && (
-            <p className="form-alert" role="alert">
+            <p className="form-alert" role="alert" tabIndex={-1} ref={alertRef}>
               {formError}
             </p>
           )}

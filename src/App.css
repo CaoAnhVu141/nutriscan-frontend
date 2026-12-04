@@ -465,3 +465,34 @@ a:focus-visible,
     animation-iteration-count: 1 !important;
   }
 }
+
+
+.primary-button:active:not(:disabled),
+.google-button:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.google-button:active:not(:disabled) {
+  background: var(--color-surface-muted);
+}
+
+.primary-button,
+.google-button {
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    opacity var(--motion-fast),
+    transform var(--motion-fast);
+}
+
+@media (hover: none) {
+  .back-button:hover,
+  .google-button:hover:not(:disabled) {
+    background: var(--color-white);
+  }
+
+  .primary-button:hover:not(:disabled) {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+  }
+}
