@@ -197,3 +197,21 @@ export function PantryIcon(props: IconProps) {
     </svg>
   )
 }
+
+export function CameraIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...iconDefaults} {...props}>
+      <path d="M4 8.5a1.5 1.5 0 0 1 1.5-1.5h2L9 5h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5Z" />
+      <circle cx="12" cy="12.75" r="3.25" />
+    </svg>
+  )
+}
+
+export function BellIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...iconDefaults} {...props}>
+      <path d="M6.5 10a5.5 5.5 0 0 1 11 0c0 3 .7 4.5 1.5 5.5h-14c.8-1 1.5-2.5 1.5-5.5Z" />
+      <path d="M10 19a2 2 0 0 0 4 0" />
+    </svg>
+  )
+}

@@ -2,6 +2,11 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/shared/auth/AuthContext'
 import { BottomNav } from '@/shared/components/BottomNav'
+import {
+  BellIcon,
+  CameraIcon,
+  ChevronRightIcon,
+} from '@/shared/components/Icons'
 import './HomePage.css'
 
 function displayName(fullName: string | null, email: string): string {
@@ -22,6 +27,13 @@ function initialsOf(fullName: string | null, email: string): string {
   return letters.toUpperCase()
 }
 
+function greetingFor(hour: number): string {
+  if (hour < 11) return 'Chào buổi sáng,'
+  if (hour < 14) return 'Chào buổi trưa,'
+  if (hour < 18) return 'Chào buổi chiều,'
+  return 'Chào buổi tối,'
+}
+
 export function HomePage() {
   const { user } = useAuth()
 
@@ -32,21 +44,12 @@ export function HomePage() {
   if (!user) return null
 
   const name = displayName(user.fullName, user.email)
+  const greeting = greetingFor(new Date().getHours())
 
   return (
     <main className="app-shell">
       <div className="home-page">
-        <header className="home-hero">
-          <div className="home-hero-text">
-            <p className="home-greeting">
-              Chào {name}{' '}
-              <span role="img" aria-label="vẫy tay">
-                👋
-              </span>
-            </p>
-            <h1 className="home-question">Hôm nay ăn gì?</h1>
-          </div>
-
+        <header className="home-topbar">
           <Link
             to="/profile"
             className="home-avatar"
@@ -54,10 +57,43 @@ export function HomePage() {
           >
             <span aria-hidden="true">{initialsOf(user.fullName, user.email)}</span>
           </Link>
+
+          <div className="home-greeting-block">
+            <p className="home-greeting">{greeting}</p>
+            <p className="home-name">{name}</p>
+          </div>
+
+          <button
+            type="button"
+            className="home-bell"
+            aria-label="Thông báo"
+          >
+            <BellIcon className="icon" width={20} height={20} />
+          </button>
         </header>
 
+        <Link to="/scan" className="scan-cta">
+          <span className="scan-cta-icon" aria-hidden="true">
+            <CameraIcon className="icon" width={24} height={24} />
+          </span>
+          <span className="scan-cta-text">
+            <span className="scan-cta-title">Chụp nguyên liệu</span>
+            <span className="scan-cta-subtitle">
+              AI nhận diện rồi gợi ý món ngay
+            </span>
+          </span>
+          <ChevronRightIcon
+            className="icon scan-cta-chevron"
+            width={20}
+            height={20}
+            aria-hidden="true"
+          />
+        </Link>
+
         <section className="home-body" aria-label="Nội dung">
-          <p className="home-placeholder">nội dung</p>
+          <p className="home-placeholder">
+            Dinh dưỡng hôm nay &amp; Gợi ý cho bạn — làm ở bước sau
+          </p>
         </section>
       </div>
 
