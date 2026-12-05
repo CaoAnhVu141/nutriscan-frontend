@@ -5,6 +5,15 @@ import {
   type EditFieldConfig,
 } from '@/features/profile/components/EditFieldSheet'
 import {
+  TagPickerSheet,
+  type TagPickerConfig,
+} from '@/features/profile/components/TagPickerSheet'
+import {
+  ALLERGY_SUGGESTIONS,
+  CUISINE_SUGGESTIONS,
+  DISLIKE_SUGGESTIONS,
+} from '@/features/profile/constants/suggestions'
+import {
   ChipSelect,
   ChipTagList,
   LinkRow,
@@ -32,6 +41,7 @@ import type {
   UserProfile,
 } from '@/features/user/types/user'
 import { useAuth } from '@/shared/auth/AuthContext'
+import { SavingOverlay } from '@/shared/components/SavingOverlay'
 import {
   ArrowLeftIcon,
   BookmarkIcon,
@@ -94,6 +104,7 @@ export function ProfilePage() {
   const { save, isSaving, saveError, clearSaveError } = useProfileSave()
 
   const [editing, setEditing] = useState<EditFieldConfig | null>(null)
+  const [picking, setPicking] = useState<TagPickerConfig | null>(null)
 
   const [pending, setPending] = useState<Partial<UserProfile>>({})
 
@@ -145,19 +156,15 @@ export function ProfilePage() {
       ),
     )
 
-  const addRestriction = (
-    name: string,
+  /** Thay toàn bộ các mục thuộc một loại, giữ nguyên loại còn lại. */
+  const replaceRestrictionsOfType = (
+    names: string[],
     restrictionType: IngredientRestriction['restrictionType'],
-  ) => {
-    const exists = restrictions.some(
-      (item) =>
-        item.ingredientName.toLowerCase() === name.toLowerCase() &&
-        item.restrictionType === restrictionType,
-    )
-    if (exists) return Promise.resolve(true)
-
-    return saveRestrictions([...restrictions, { ingredientName: name, restrictionType }])
-  }
+  ) =>
+    saveRestrictions([
+      ...restrictions.filter((item) => item.restrictionType !== restrictionType),
+      ...names.map((ingredientName) => ({ ingredientName, restrictionType })),
+    ])
 
   const removeRestriction = (
     name: string,
@@ -197,20 +204,24 @@ export function ProfilePage() {
       case 'budgetPerMeal':
         ok = await saveProfile({ budgetPerMeal: Number(raw) })
         break
-      case 'allergic':
-        ok = await addRestriction(raw, 'allergic')
-        break
-      case 'disliked':
-        ok = await addRestriction(raw, 'disliked')
-        break
-      case 'cuisine':
-        ok = cuisines.some((name) => name.toLowerCase() === raw.toLowerCase())
-          ? true
-          : await saveCuisines([...cuisines, raw])
-        break
     }
 
     if (ok) setEditing(null)
+  }
+
+  /** Lưu cả danh sách vừa chọn trong picker bằng một request. */
+  const submitPicker = async (names: string[]) => {
+    if (!picking) return
+
+    const ok =
+      picking.key === 'cuisine'
+        ? await saveCuisines(names)
+        : await replaceRestrictionsOfType(
+            names,
+            picking.key as IngredientRestriction['restrictionType'],
+          )
+
+    if (ok) setPicking(null)
   }
 
   const requireText = (raw: string) => (raw ? null : 'Vui lòng nhập nội dung.')
@@ -232,13 +243,6 @@ export function ProfilePage() {
           <h1 id="profile-title" className="profile-title">
             Hồ sơ cá nhân
           </h1>
-          <span
-            className="profile-saving"
-            role="status"
-            data-visible={isSaving}
-          >
-            Đang lưu…
-          </span>
         </header>
 
         {saveError ? (
@@ -303,13 +307,14 @@ export function ProfilePage() {
             items={allergies.map((item) => item.ingredientName)}
             onRemove={(name) => void removeRestriction(name, 'allergic')}
             onAdd={() =>
-              setEditing({
+              setPicking({
                 key: 'allergic',
-                title: 'Thêm nguyên liệu dị ứng',
-                inputType: 'text',
-                initialValue: '',
+                title: 'Nguyên liệu bị dị ứng',
+                label: 'Tìm hoặc nhập tên nguyên liệu',
                 placeholder: 'Hải sản, đậu phộng…',
-                validate: requireText,
+                tone: 'danger',
+                suggestions: ALLERGY_SUGGESTIONS,
+                current: allergies.map((item) => item.ingredientName),
               })
             }
           />
@@ -320,13 +325,14 @@ export function ProfilePage() {
             items={dislikes.map((item) => item.ingredientName)}
             onRemove={(name) => void removeRestriction(name, 'disliked')}
             onAdd={() =>
-              setEditing({
+              setPicking({
                 key: 'disliked',
-                title: 'Thêm nguyên liệu không thích',
-                inputType: 'text',
-                initialValue: '',
+                title: 'Nguyên liệu không thích',
+                label: 'Tìm hoặc nhập tên nguyên liệu',
                 placeholder: 'Hành tây, mướp đắng…',
-                validate: requireText,
+                tone: 'neutral',
+                suggestions: DISLIKE_SUGGESTIONS,
+                current: dislikes.map((item) => item.ingredientName),
               })
             }
           />
@@ -338,13 +344,14 @@ export function ProfilePage() {
               void saveCuisines(cuisines.filter((item) => item !== name))
             }
             onAdd={() =>
-              setEditing({
+              setPicking({
                 key: 'cuisine',
-                title: 'Thêm ẩm thực yêu thích',
-                inputType: 'text',
-                initialValue: '',
+                title: 'Ẩm thực yêu thích',
+                label: 'Tìm hoặc nhập tên ẩm thực',
                 placeholder: 'Việt Nam, Hàn Quốc…',
-                validate: requireText,
+                tone: 'primary',
+                suggestions: CUISINE_SUGGESTIONS,
+                current: cuisines,
               })
             }
           />
@@ -511,6 +518,20 @@ export function ProfilePage() {
           }}
         />
       ) : null}
+
+      {picking ? (
+        <TagPickerSheet
+          config={picking}
+          isSaving={isSaving}
+          onSubmit={(names) => void submitPicker(names)}
+          onClose={() => {
+            clearSaveError()
+            setPicking(null)
+          }}
+        />
+      ) : null}
+
+      {isSaving ? <SavingOverlay /> : null}
     </main>
   )
 }

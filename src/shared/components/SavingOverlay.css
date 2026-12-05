@@ -1,0 +1,58 @@
+/* NutriScan - Saving overlay */
+
+.saving-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(7, 23, 14, 0.28);
+  animation: savingFadeIn var(--motion-fast);
+}
+
+.saving-box {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 22px 26px;
+  border-radius: 18px;
+  background: var(--color-surface);
+  box-shadow: 0 12px 32px rgba(7, 23, 14, 0.18);
+}
+
+.saving-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--color-primary-soft);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.saving-label {
+  color: var(--color-heading);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+@keyframes savingFadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * Giảm chuyển động thì bỏ phần mờ dần, nhưng vẫn phải quay:
+ * đây là chỉ báo đang tải, đứng im là mất nghĩa.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .saving-overlay {
+    animation: none;
+  }
+
+  .saving-spinner {
+    animation-duration: 1.4s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
