@@ -175,18 +175,196 @@
   gap: 16px;
 }
 
-.home-placeholder {
-  display: grid;
-  min-height: 160px;
-  margin: 0;
-  padding: 20px;
-  place-items: center;
-  border: 1px dashed var(--color-border-strong);
+.home-nutrition,
+.home-suggestion-card {
+  border: 1px solid var(--color-border);
   border-radius: 16px;
-  color: var(--color-text-muted);
   background: var(--color-surface);
+}
+
+.home-nutrition {
+  padding: 14px;
+}
+
+.home-section-heading,
+.home-macro-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.home-section-heading h2,
+.home-suggestions h2,
+.home-suggestion-card h3 {
+  margin: 0;
+  color: var(--color-heading);
+  font-weight: 800;
+}
+
+.home-section-heading h2,
+.home-suggestions h2 {
+  font-size: 1rem;
+}
+
+.home-section-heading > span,
+.home-macro-label,
+.home-suggestions-summary,
+.home-suggestion-card p {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.home-nutrition-content {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.home-calories {
+  position: relative;
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+}
+
+.home-calories-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 7;
+}
+
+.home-calories-track {
+  stroke: var(--color-surface-muted);
+}
+
+.home-calories-progress {
+  stroke: var(--color-primary-dark);
+  stroke-linecap: round;
+}
+
+.home-calories-value {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  line-height: 1.2;
+}
+
+.home-calories-value strong {
+  color: var(--color-heading);
+  font-size: 1.02rem;
+}
+
+.home-calories-value span {
+  color: var(--color-text-muted);
+  font-size: 0.59rem;
+}
+
+.home-macros,
+.home-suggestion-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-macros {
+  gap: 7px;
+}
+
+.home-macros progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: 3px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 99px;
+  appearance: none;
+  background: var(--color-surface-muted);
+}
+
+.home-macros progress::-webkit-progress-bar {
+  border-radius: 99px;
+  background: var(--color-surface-muted);
+}
+
+.home-macros progress::-webkit-progress-value {
+  border-radius: 99px;
+  background: var(--home-accent);
+}
+
+.home-macros progress::-moz-progress-bar {
+  border-radius: 99px;
+  background: var(--home-accent);
+}
+
+.home-tone-green {
+  --home-accent: #137a3f;
+  --home-tint: #e1f5e8;
+}
+
+.home-tone-blue {
+  --home-accent: #126979;
+  --home-tint: #e1f3f6;
+}
+
+.home-tone-amber {
+  --home-accent: #934a0e;
+  --home-tint: #fff0dc;
+}
+
+.home-suggestions-summary {
+  margin: 3px 0 12px;
+}
+
+.home-suggestion-list {
+  gap: 9px;
+}
+
+.home-suggestion-card {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+}
+
+.home-suggestion-icon {
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--home-accent);
+  background: var(--home-tint);
+}
+
+.home-suggestion-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.home-suggestion-card h3 {
   font-size: 0.875rem;
-  text-align: center;
+}
+
+.home-suggestion-card p {
+  margin: 3px 0;
+}
+
+.home-suggestion-note {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 5px;
+  color: var(--home-accent);
+  background: var(--home-tint);
+  font-size: 0.69rem;
+  font-weight: 700;
 }
 
 @media (min-width: 431px) {

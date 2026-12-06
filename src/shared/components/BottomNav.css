@@ -60,3 +60,29 @@
   white-space: nowrap;
 }
 
+
+/* Highlight scan navigation */
+.bottom-nav-item[href="/scan"] > .icon {
+  box-sizing: content-box;
+  width: 24px;
+  height: 24px;
+  padding: 9px;
+  border-radius: 14px;
+  color: #ffffff;
+  background: #16a34a;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.22);
+}
+
+.bottom-nav-item[href="/scan"] {
+  gap: 3px;
+  padding-top: 4px;
+}
+
+.bottom-nav-item.active {
+  color: #16a34a;
+}
+
+.bottom-nav-item:hover {
+  color: #16a34a;
+}
+
