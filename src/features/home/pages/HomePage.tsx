@@ -71,17 +71,25 @@ const suggestions = [
 
 const numberFormat = new Intl.NumberFormat('vi-VN')
 
+function validCalorie(value: number | null | undefined): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isFinite(value) &&
+    value > 0
+  )
+}
+
 interface HomeNutritionProps {
   dailyCalorieGoal: number | null
+  suggestedDailyCalorie: number | null
 }
 
 function HomeNutrition({
   dailyCalorieGoal,
+  suggestedDailyCalorie,
 }: HomeNutritionProps) {
-  const hasGoal =
-    dailyCalorieGoal !== null &&
-    Number.isFinite(dailyCalorieGoal) &&
-    dailyCalorieGoal > 0
+  const hasGoal = validCalorie(dailyCalorieGoal)
+  const hasSuggestion = validCalorie(suggestedDailyCalorie)
 
   const goalText = hasGoal
     ? numberFormat.format(dailyCalorieGoal)
@@ -149,11 +157,29 @@ function HomeNutrition({
       <div className="home-nutrition-status">
         <p>Chưa có dữ liệu tiêu thụ hôm nay.</p>
 
-        {!hasGoal && (
-          <Link to="/profile">
-            Thiết lập mục tiêu calo
-          </Link>
+        {hasGoal && (
+          <p>
+            Mục tiêu của bạn:{' '}
+            <strong>
+              {numberFormat.format(dailyCalorieGoal)} kcal/ngày
+            </strong>
+          </p>
         )}
+
+        {hasSuggestion && (
+          <p>
+            Calo gợi ý từ hồ sơ:{' '}
+            <strong>
+              {numberFormat.format(suggestedDailyCalorie)} kcal/ngày
+            </strong>
+          </p>
+        )}
+
+        <Link to="/profile">
+          {hasGoal
+            ? 'Điều chỉnh mục tiêu calo'
+            : 'Thiết lập mục tiêu calo'}
+        </Link>
       </div>
     </section>
   )
@@ -235,6 +261,9 @@ export function HomePage() {
 
   const dailyCalorieGoal =
     user.profile?.dailyCalorieGoal ?? null
+
+  const suggestedDailyCalorie =
+    user.profile?.suggestedDailyCalorie ?? null
 
   return (
     <main className="app-shell">
@@ -333,6 +362,7 @@ export function HomePage() {
         <div className="home-body">
           <HomeNutrition
             dailyCalorieGoal={dailyCalorieGoal}
+            suggestedDailyCalorie={suggestedDailyCalorie}
           />
 
           <HomeSuggestions />
