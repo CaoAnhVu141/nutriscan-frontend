@@ -1,4 +1,5 @@
-﻿import { useEffect } from 'react'
+﻿
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/shared/auth/AuthContext'
 import { BottomNav } from '@/shared/components/BottomNav'
@@ -37,36 +38,32 @@ function greetingFor(hour: number): string {
   return 'Chào buổi tối,'
 }
 
-// Dữ liệu mẫu để xem bố cục, chưa kết nối API.
-const nutrition = {
-  calories: 1420,
-  goal: 2000,
-  macros: [
-    { name: 'Protein', current: 68, goal: 90, tone: 'green' },
-    { name: 'Carbs', current: 160, goal: 230, tone: 'blue' },
-    { name: 'Fat', current: 41, goal: 60, tone: 'amber' },
-  ],
-}
+const macros = [
+  { name: 'Protein', tone: 'green' },
+  { name: 'Carbs', tone: 'blue' },
+  { name: 'Fat', tone: 'amber' },
+]
 
+// Dữ liệu minh họa, chờ API gợi ý món ăn.
 const suggestions = [
   {
     title: 'Canh bí đỏ thịt bằm',
-    details: '320 kcal · 25 phút · 4 nguyên liệu có sẵn',
-    note: 'Dùng hết bí đỏ sắp hỏng',
+    details: '320 kcal · 25 phút',
+    note: 'Món ăn minh họa',
     tone: 'green',
     icon: 'M3 14h18M5 14a7 7 0 0 1 14 0M6 17h12m-10 3h8M12 5V3',
   },
   {
     title: 'Ức gà áp chảo sốt tiêu',
     details: '410 kcal · 20 phút · 38 g protein',
-    note: 'Bổ sung protein còn thiếu hôm nay',
+    note: 'Món ăn minh họa',
     tone: 'amber',
     icon: 'M4 9h12v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Zm12 1h2a2 2 0 0 1 0 4h-2M6 6V4m4 2V3m4 3V4',
   },
   {
     title: 'Mì xào rau củ chay',
     details: '290 kcal · 15 phút · dưới 30.000 đ',
-    note: 'Hợp ngân sách của bạn',
+    note: 'Món ăn minh họa',
     tone: 'blue',
     icon: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM4 10h16m-8-6v16',
   },
@@ -74,11 +71,29 @@ const suggestions = [
 
 const numberFormat = new Intl.NumberFormat('vi-VN')
 
-function HomeNutrition() {
-  const progress = Math.min(
-    (nutrition.calories / nutrition.goal) * 100,
-    100,
+function validCalorie(value: number | null | undefined): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isFinite(value) &&
+    value > 0
   )
+}
+
+interface HomeNutritionProps {
+  dailyCalorieGoal: number | null
+  suggestedDailyCalorie: number | null
+}
+
+function HomeNutrition({
+  dailyCalorieGoal,
+  suggestedDailyCalorie,
+}: HomeNutritionProps) {
+  const hasGoal = validCalorie(dailyCalorieGoal)
+  const hasSuggestion = validCalorie(suggestedDailyCalorie)
+
+  const goalText = hasGoal
+    ? numberFormat.format(dailyCalorieGoal)
+    : '--'
 
   const date = new Intl.DateTimeFormat('vi-VN', {
     day: '2-digit',
@@ -91,7 +106,9 @@ function HomeNutrition() {
       aria-labelledby="home-nutrition-title"
     >
       <div className="home-section-heading">
-        <h2 id="home-nutrition-title">Dinh dưỡng hôm nay</h2>
+        <h2 id="home-nutrition-title">
+          Dinh dưỡng hôm nay
+        </h2>
         <span>{date}</span>
       </div>
 
@@ -108,45 +125,61 @@ function HomeNutrition() {
               cy="40"
               r="34"
             />
-
-            <circle
-              className="home-calories-progress"
-              cx="40"
-              cy="40"
-              r="34"
-              pathLength={100}
-              strokeDasharray={`${progress} 100`}
-              transform="rotate(-90 40 40)"
-            />
           </svg>
 
           <div className="home-calories-value">
-            <strong>
-              {numberFormat.format(nutrition.calories)}
-            </strong>
-
-            <span>
-              / {numberFormat.format(nutrition.goal)} kcal
-            </span>
+            <strong>--</strong>
+            <span>/ {goalText} kcal</span>
           </div>
         </div>
 
         <ul className="home-macros">
-          {nutrition.macros.map(({ name, current, goal, tone }) => (
-            <li key={name} className={`home-tone-${tone}`}>
+          {macros.map(({ name, tone }) => (
+            <li
+              key={name}
+              className={`home-tone-${tone}`}
+            >
               <div className="home-macro-label">
                 <span>{name}</span>
-                <span>{current} / {goal} g</span>
+                <span>-- / -- g</span>
               </div>
 
               <progress
-                aria-label={name}
-                value={Math.min(current, goal)}
-                max={goal}
+                value={0}
+                max={100}
+                aria-hidden="true"
               />
             </li>
           ))}
         </ul>
+      </div>
+
+      <div className="home-nutrition-status">
+        <p>Chưa có dữ liệu tiêu thụ hôm nay.</p>
+
+        {hasGoal && (
+          <p>
+            Mục tiêu của bạn:{' '}
+            <strong>
+              {numberFormat.format(dailyCalorieGoal)} kcal/ngày
+            </strong>
+          </p>
+        )}
+
+        {hasSuggestion && (
+          <p>
+            Calo gợi ý từ hồ sơ:{' '}
+            <strong>
+              {numberFormat.format(suggestedDailyCalorie)} kcal/ngày
+            </strong>
+          </p>
+        )}
+
+        <Link to="/profile">
+          {hasGoal
+            ? 'Điều chỉnh mục tiêu calo'
+            : 'Thiết lập mục tiêu calo'}
+        </Link>
       </div>
     </section>
   )
@@ -158,43 +191,47 @@ function HomeSuggestions() {
       className="home-suggestions"
       aria-labelledby="home-suggestions-title"
     >
-      <h2 id="home-suggestions-title">Gợi ý cho bạn</h2>
+      <h2 id="home-suggestions-title">
+        Gợi ý cho bạn
+      </h2>
 
       <p className="home-suggestions-summary">
-        Từ nguyên liệu · lịch sử nấu · dinh dưỡng còn thiếu
+        Món ăn tham khảo · Chưa kết nối API gợi ý
       </p>
 
       <ul className="home-suggestion-list">
-        {suggestions.map(({ title, details, note, tone, icon }) => (
-          <li
-            key={title}
-            className={`home-suggestion-card home-tone-${tone}`}
-          >
-            <div
-              className="home-suggestion-icon"
-              aria-hidden="true"
+        {suggestions.map(
+          ({ title, details, note, tone, icon }) => (
+            <li
+              key={title}
+              className={`home-suggestion-card home-tone-${tone}`}
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.7}
-                strokeLinecap="round"
-                strokeLinejoin="round"
+              <div
+                className="home-suggestion-icon"
+                aria-hidden="true"
               >
-                <path d={icon} />
-              </svg>
-            </div>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.7}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d={icon} />
+                </svg>
+              </div>
 
-            <div>
-              <h3>{title}</h3>
-              <p>{details}</p>
-              <span className="home-suggestion-note">
-                {note}
-              </span>
-            </div>
-          </li>
-        ))}
+              <div>
+                <h3>{title}</h3>
+                <p>{details}</p>
+                <span className="home-suggestion-note">
+                  {note}
+                </span>
+              </div>
+            </li>
+          ),
+        )}
       </ul>
     </section>
   )
@@ -202,6 +239,12 @@ function HomeSuggestions() {
 
 export function HomePage() {
   const { user } = useAuth()
+
+  const [showNotifications, setShowNotifications] =
+    useState(false)
+
+  const [failedAvatarUrl, setFailedAvatarUrl] =
+    useState<string | null>(null)
 
   useEffect(() => {
     document.title = 'Trang chủ | NutriScan'
@@ -211,9 +254,16 @@ export function HomePage() {
 
   const fullName = user.fullName
   const email = user.email
+  const avatarUrl = user.avatarUrl
 
   const name = displayName(fullName, email)
   const greeting = greetingFor(new Date().getHours())
+
+  const dailyCalorieGoal =
+    user.profile?.dailyCalorieGoal ?? null
+
+  const suggestedDailyCalorie =
+    user.profile?.suggestedDailyCalorie ?? null
 
   return (
     <main className="app-shell">
@@ -224,13 +274,28 @@ export function HomePage() {
             className="home-avatar"
             aria-label={`Hồ sơ của ${name}`}
           >
-            <span aria-hidden="true">
-              {initialsOf(fullName, email)}
-            </span>
+            {avatarUrl &&
+            failedAvatarUrl !== avatarUrl ? (
+              <img
+                className="home-avatar-image"
+                src={avatarUrl}
+                alt=""
+                onError={() =>
+                  setFailedAvatarUrl(avatarUrl)
+                }
+              />
+            ) : (
+              <span aria-hidden="true">
+                {initialsOf(fullName, email)}
+              </span>
+            )}
           </Link>
 
           <div className="home-greeting-block">
-            <p className="home-greeting">{greeting}</p>
+            <p className="home-greeting">
+              {greeting}
+            </p>
+
             <p className="home-name">{name}</p>
           </div>
 
@@ -238,6 +303,11 @@ export function HomePage() {
             type="button"
             className="home-bell"
             aria-label="Thông báo"
+            aria-expanded={showNotifications}
+            aria-controls="home-notifications"
+            onClick={() =>
+              setShowNotifications((previous) => !previous)
+            }
           >
             <BellIcon
               className="icon"
@@ -246,6 +316,18 @@ export function HomePage() {
             />
           </button>
         </header>
+
+        <section
+          id="home-notifications"
+          className="home-notifications"
+          hidden={!showNotifications}
+          aria-label="Thông báo"
+        >
+          <h3>Thông báo</h3>
+          <p>
+            Chức năng thông báo đang được phát triển.
+          </p>
+        </section>
 
         <Link to="/scan" className="scan-cta">
           <span
@@ -278,7 +360,11 @@ export function HomePage() {
         </Link>
 
         <div className="home-body">
-          <HomeNutrition />
+          <HomeNutrition
+            dailyCalorieGoal={dailyCalorieGoal}
+            suggestedDailyCalorie={suggestedDailyCalorie}
+          />
+
           <HomeSuggestions />
         </div>
       </div>

@@ -372,3 +372,123 @@
     min-height: calc(100dvh - 48px);
   }
 }
+
+/* --- Avatar người dùng --- */
+
+.home-avatar {
+  overflow: hidden;
+}
+
+.home-avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  display: block;
+}
+
+/* --- Trạng thái dữ liệu dinh dưỡng --- */
+
+.home-nutrition-status {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.home-nutrition-status p {
+  margin: 0;
+}
+
+.home-nutrition-status a {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--color-primary-dark);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.home-nutrition-status a:hover {
+  text-decoration: underline;
+}
+
+/* --- Khung thông báo --- */
+
+.home-notifications {
+  padding: 14px;
+  margin-bottom: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+
+.home-notifications[hidden] {
+  display: none;
+}
+
+.home-notifications h3 {
+  margin: 0 0 6px;
+  color: var(--color-heading);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.home-notifications p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.home-bell[aria-expanded='true'] {
+  color: var(--color-primary-dark);
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary-dark);
+}
+
+/* --- Trạng thái bàn phím --- */
+
+.home-avatar:focus-visible,
+.home-bell:focus-visible,
+.scan-cta:focus-visible,
+.home-nutrition-status a:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 3px;
+}
+
+/* --- Hỗ trợ màn hình nhỏ --- */
+
+@media (max-width: 360px) {
+  .home-page {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .home-nutrition-content {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .scan-cta {
+    gap: 10px;
+    padding: 14px 12px;
+  }
+
+  .scan-cta-title {
+    font-size: 0.9375rem;
+  }
+
+  .scan-cta-subtitle {
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-avatar,
+  .home-bell,
+  .scan-cta {
+    transition: none;
+  }
+}
