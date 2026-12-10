@@ -13,6 +13,16 @@ import type {
   IngredientCategory,
   KitchenToolType,
 } from '../types/pantry'
+import {
+  AlertIcon,
+  BoxIcon,
+  CategoryIcon,
+  PencilIcon,
+  SearchIcon,
+  ToolIcon,
+  TrashIcon,
+} from '../components/PantryIcons'
+import { ChevronRightIcon, PlusIcon } from '@/shared/components/Icons'
 import './PantryPage.css'
 
 type Tab = 'ingredients' | 'tools' | 'shopping'
@@ -33,19 +43,20 @@ const categories: Record<IngredientCategory, string> = {
   other: 'Khác',
 }
 
-const categoryIcons: Record<IngredientCategory, string> = {
-  vegetable: '🥬',
-  fruit: '🍎',
-  meat: '🥩',
-  seafood: '🐟',
-  dairy: '🥛',
-  egg: '🥚',
-  grain: '🍚',
-  legume: '🫘',
-  nut: '🥜',
-  spice: '🧂',
-  beverage: '🧃',
-  other: '📦',
+/** Màu nền ô icon theo nhóm, để phân biệt nhanh khi lướt danh sách. */
+const categoryTone: Record<IngredientCategory, string> = {
+  vegetable: 'green',
+  fruit: 'red',
+  meat: 'red',
+  seafood: 'blue',
+  dairy: 'blue',
+  egg: 'amber',
+  grain: 'amber',
+  legume: 'green',
+  nut: 'amber',
+  spice: 'red',
+  beverage: 'blue',
+  other: 'slate',
 }
 
 const toolTypes: Record<KitchenToolType, string> = {
@@ -311,16 +322,12 @@ export function PantryPage() {
             disabled={saving || loading}
             onClick={() => openForm()}
           >
-            +
+            <PlusIcon className="icon" width={22} height={22} />
           </button>
         </header>
 
         <div className="pantry-search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            strokeWidth="1.8" width="20" height="20" aria-hidden="true">
-            <circle cx="10.5" cy="10.5" r="6.5" />
-            <path d="m16 16 5 5" />
-          </svg>
+          <SearchIcon width={19} height={19} />
           <input
             aria-label="Tìm kiếm"
             placeholder={`Tìm ${tabs.find(x => x.id === tab)?.label.toLowerCase()}...`}
@@ -350,14 +357,14 @@ export function PantryPage() {
             type="button"
             onClick={() => setExpiryOnly(previous => !previous)}
           >
-            <span aria-hidden="true">⚠</span>
+            <AlertIcon className="pantry-warning-icon" width={20} height={20} />
             <div>
               <strong>{expiring.length} nguyên liệu cần chú ý</strong>
               <small>
                 {expiryOnly ? 'Xem tất cả nguyên liệu' : 'Xem nguyên liệu sắp hoặc đã hết hạn'}
               </small>
             </div>
-            <span>›</span>
+            <ChevronRightIcon className="icon" width={18} height={18} aria-hidden="true" />
           </button>
         )}
 
@@ -379,9 +386,34 @@ export function PantryPage() {
           <div className="pantry-list">
             {visibleItems.length === 0 && !error && (
               <div className="pantry-empty">
-                <span>📦</span>
+                <BoxIcon className="pantry-empty-icon" width={34} height={34} />
                 <h3>{search || expiryOnly ? 'Không tìm thấy kết quả' : 'Chưa có dữ liệu'}</h3>
-                <p>Thêm và quản lý đồ dùng trong căn bếp của bạn.</p>
+                <p>
+                  {search || expiryOnly
+                    ? 'Thử từ khoá khác hoặc bỏ bộ lọc.'
+                    : 'Thêm và quản lý đồ dùng trong căn bếp của bạn.'}
+                </p>
+                {search || expiryOnly ? (
+                  <button
+                    type="button"
+                    className="pantry-empty-action"
+                    onClick={() => {
+                      setSearch('')
+                      setExpiryOnly(false)
+                    }}
+                  >
+                    Xoá bộ lọc
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="pantry-empty-action"
+                    onClick={() => openForm()}
+                  >
+                    <PlusIcon width={16} height={16} aria-hidden="true" />
+                    Thêm {tabs.find((x) => x.id === tab)?.label.toLowerCase()}
+                  </button>
+                )}
               </div>
             )}
 
@@ -396,8 +428,22 @@ export function PantryPage() {
                     onChange={() => void togglePurchased(item)}
                   />
                 ) : (
-                  <div className="pantry-item-icon" aria-hidden="true">
-                    {'category' in item ? categoryIcons[item.category] : '🍳'}
+                  <div
+                    className="pantry-item-icon"
+                    data-tone={
+                      'category' in item ? categoryTone[item.category] : 'slate'
+                    }
+                    aria-hidden="true"
+                  >
+                    {'category' in item ? (
+                      <CategoryIcon category={item.category} width={22} height={22} />
+                    ) : (
+                      <ToolIcon
+                        toolType={(item as KitchenTool).toolType}
+                        width={22}
+                        height={22}
+                      />
+                    )}
                   </div>
                 )}
 
@@ -423,8 +469,23 @@ export function PantryPage() {
                 )}
 
                 <div className="pantry-actions">
-                  <button type="button" disabled={saving} onClick={() => openForm(item)}>Sửa</button>
-                  <button type="button" disabled={saving} onClick={() => void removeItem(item)}>Xóa</button>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    aria-label={`Sửa ${item.name}`}
+                    onClick={() => openForm(item)}
+                  >
+                    <PencilIcon width={17} height={17} />
+                  </button>
+                  <button
+                    type="button"
+                    className="danger"
+                    disabled={saving}
+                    aria-label={`Xoá ${item.name}`}
+                    onClick={() => void removeItem(item)}
+                  >
+                    <TrashIcon width={17} height={17} />
+                  </button>
                 </div>
               </article>
             ))}
