@@ -26,8 +26,6 @@ import {
   GENDER_OPTIONS,
   SPICE_LEVEL_OPTIONS,
   WEIGHT_GOAL_OPTIONS,
-  calculateAge,
-  suggestDailyCalories,
 } from '@/features/profile/constants/profileOptions'
 import { useProfileSave } from '@/features/profile/hooks/useProfileSave'
 import {
@@ -38,6 +36,7 @@ import {
 } from '@/features/user/api/userApi'
 import type {
   IngredientRestriction,
+  EditableUserProfile,
   UserProfile,
 } from '@/features/user/types/user'
 import { useAuth } from '@/shared/auth/AuthContext'
@@ -63,6 +62,8 @@ const EMPTY_PROFILE: UserProfile = {
   weightGoal: null,
   dailyCalorieGoal: null,
   budgetPerMeal: null,
+  age: null,
+  suggestedDailyCalorie: null,
 }
 
 function formatDate(value: string | null): string {
@@ -106,7 +107,7 @@ export function ProfilePage() {
   const [editing, setEditing] = useState<EditFieldConfig | null>(null)
   const [picking, setPicking] = useState<TagPickerConfig | null>(null)
 
-  const [pending, setPending] = useState<Partial<UserProfile>>({})
+  const [pending, setPending] = useState<Partial<EditableUserProfile>>({})
 
   const profile = { ...(user?.profile ?? EMPTY_PROFILE), ...pending }
   const restrictions = useMemo(() => user?.restrictions ?? [], [user])
@@ -126,18 +127,17 @@ export function ProfilePage() {
     [user],
   )
 
-  const age = calculateAge(profile.birthDate)
-  const suggestedCalories = suggestDailyCalories(profile)
+  const age = profile.age
+  const suggestedCalories = profile.suggestedDailyCalorie
 
 
-  const saveProfile = async (payload: Partial<UserProfile>) => {
+  const saveProfile = async (payload: Partial<EditableUserProfile>) => {
     setPending((current) => ({ ...current, ...payload }))
     const ok = await save(() => updateMyProfile(payload))
 
-    // Thành công thì user mới đã về; thất bại thì trả lại giá trị cũ.
     setPending((current) => {
       const next = { ...current }
-      for (const key of Object.keys(payload)) delete next[key as keyof UserProfile]
+      for (const key of Object.keys(payload)) delete next[key as keyof EditableUserProfile]
       return next
     })
 

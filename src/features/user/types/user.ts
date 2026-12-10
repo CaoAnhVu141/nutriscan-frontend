@@ -1,4 +1,4 @@
-export interface UserProfile {
+export interface EditableUserProfile {
     gender: 'male' | 'female' | 'other' | null
     birthDate: string | null
     heightCm: number | null
@@ -9,8 +9,12 @@ export interface UserProfile {
     weightGoal: 'lose_weight' | 'maintain' | 'gain_muscle' | null
     dailyCalorieGoal: number | null
     budgetPerMeal: number | null
-    age?: number | null
-    suggestedDailyCalorie?: number | null
+}
+
+
+export interface UserProfile extends EditableUserProfile {
+    readonly age: number | null
+    readonly suggestedDailyCalorie: number | null
 }
 
 export interface IngredientRestriction {
