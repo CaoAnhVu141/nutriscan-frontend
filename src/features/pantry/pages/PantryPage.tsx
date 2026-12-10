@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { BottomNav } from '@/shared/components/BottomNav'
+import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import {
   ingredientApi,
   kitchenToolApi,
@@ -120,6 +121,7 @@ export function PantryPage() {
     useState<KitchenToolType>('cooking')
   const [expiryOnly, setExpiryOnly] = useState(false)
   const [reload, setReload] = useState(0)
+  const [confirming, setConfirming] = useState<Item | null>(null)
 
   useEffect(() => {
     document.title = 'Tủ nguyên liệu | NutriScan'
@@ -262,7 +264,7 @@ export function PantryPage() {
   }
 
   async function removeItem(item: Item) {
-    if (saving || !window.confirm(`Xóa "${item.name}"?`)) return
+    if (saving) return
     setSaving(true)
     setError('')
 
@@ -277,6 +279,7 @@ export function PantryPage() {
         await shoppingItemApi.remove(item.id)
         setShopping(previous => previous.filter(x => x.id !== item.id))
       }
+      setConfirming(null)
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -463,9 +466,13 @@ export function PantryPage() {
                 </div>
 
                 {'quantity' in item && (
-                  <strong className="pantry-quantity">
-                    {Number(item.quantity).toLocaleString('vi-VN')} {item.unit}
-                  </strong>
+                  <div className="pantry-quantity">
+                    <span className="pantry-quantity-label">Số lượng</span>
+                    <span className="pantry-quantity-value">
+                      {Number(item.quantity).toLocaleString('vi-VN')}
+                      <span className="pantry-quantity-unit">{item.unit}</span>
+                    </span>
+                  </div>
                 )}
 
                 <div className="pantry-actions">
@@ -594,6 +601,23 @@ export function PantryPage() {
             </form>
           </section>
         </div>
+      )}
+
+      {confirming && (
+        <ConfirmDialog
+          options={{
+            title: 'Xoá khỏi tủ?',
+            message: `Bạn có chắc muốn xoá "${confirming.name}"? Thao tác này không thể hoàn tác.`,
+            confirmLabel: 'Xoá',
+            cancelLabel: 'Giữ lại',
+            tone: 'danger',
+          }}
+          isBusy={saving}
+          onConfirm={() => void removeItem(confirming)}
+          onCancel={() => {
+            if (!saving) setConfirming(null)
+          }}
+        />
       )}
     </main>
   )
