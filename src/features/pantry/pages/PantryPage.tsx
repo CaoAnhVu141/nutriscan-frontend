@@ -1,0 +1,539 @@
+﻿import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import { BottomNav } from '@/shared/components/BottomNav'
+import {
+  ingredientApi,
+  kitchenToolApi,
+  shoppingItemApi,
+} from '../api/pantryApi'
+import type {
+  Ingredient,
+  KitchenTool,
+  ShoppingItem,
+  IngredientCategory,
+  KitchenToolType,
+} from '../types/pantry'
+import './PantryPage.css'
+
+type Tab = 'ingredients' | 'tools' | 'shopping'
+type Item = Ingredient | KitchenTool | ShoppingItem
+
+const categories: Record<IngredientCategory, string> = {
+  vegetable: 'Rau củ',
+  fruit: 'Trái cây',
+  meat: 'Thịt',
+  seafood: 'Hải sản',
+  dairy: 'Sữa',
+  egg: 'Trứng',
+  grain: 'Ngũ cốc',
+  legume: 'Đậu',
+  nut: 'Các loại hạt',
+  spice: 'Gia vị',
+  beverage: 'Đồ uống',
+  other: 'Khác',
+}
+
+const categoryIcons: Record<IngredientCategory, string> = {
+  vegetable: '🥬',
+  fruit: '🍎',
+  meat: '🥩',
+  seafood: '🐟',
+  dairy: '🥛',
+  egg: '🥚',
+  grain: '🍚',
+  legume: '🫘',
+  nut: '🥜',
+  spice: '🧂',
+  beverage: '🧃',
+  other: '📦',
+}
+
+const toolTypes: Record<KitchenToolType, string> = {
+  cooking: 'Nấu ăn',
+  preparation: 'Sơ chế',
+  storage: 'Bảo quản',
+  measuring: 'Đo lường',
+  electrical: 'Thiết bị điện',
+  other: 'Khác',
+}
+
+const tabs: { id: Tab; label: string }[] = [
+  { id: 'ingredients', label: 'Nguyên liệu' },
+  { id: 'tools', label: 'Dụng cụ' },
+  { id: 'shopping', label: 'Cần mua' },
+]
+
+function daysUntil(date: string) {
+  const today = new Date()
+  const current = Date.UTC(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+  )
+  return Math.round(
+    (Date.parse(date) - current) / 86400000,
+  )
+}
+
+function expiryLabel(date: string) {
+  const days = daysUntil(date)
+  if (days < 0) return 'Đã hết hạn'
+  if (days === 0) return 'Hết hạn hôm nay'
+  return `Còn ${days} ngày`
+}
+
+function errorMessage(error: unknown) {
+  return error instanceof Error
+    ? error.message
+    : 'Có lỗi xảy ra. Vui lòng thử lại.'
+}
+
+export function PantryPage() {
+  const [tab, setTab] = useState<Tab>('ingredients')
+  const [ingredients, setIngredients] = useState<Ingredient[]>([])
+  const [tools, setTools] = useState<KitchenTool[]>([])
+  const [shopping, setShopping] = useState<ShoppingItem[]>([])
+  const [search, setSearch] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [formOpen, setFormOpen] = useState(false)
+  const [editing, setEditing] = useState<Item | null>(null)
+  const [name, setName] = useState('')
+  const [quantity, setQuantity] = useState('1')
+  const [unit, setUnit] = useState('g')
+  const [expiryDate, setExpiryDate] = useState('')
+  const [category, setCategory] =
+    useState<IngredientCategory>('vegetable')
+  const [toolType, setToolType] =
+    useState<KitchenToolType>('cooking')
+  const [expiryOnly, setExpiryOnly] = useState(false)
+  const [reload, setReload] = useState(0)
+
+  useEffect(() => {
+    document.title = 'Tủ nguyên liệu | NutriScan'
+  }, [])
+
+  useEffect(() => {
+    let active = true
+
+    Promise.all([
+      ingredientApi.list(),
+      kitchenToolApi.list(),
+      shoppingItemApi.list(),
+    ])
+      .then(([ingredientData, toolData, shoppingData]) => {
+        if (!active) return
+        setIngredients(ingredientData)
+        setTools(toolData)
+        setShopping(shoppingData)
+        setError('')
+      })
+      .catch((err: unknown) => {
+        if (active) setError(errorMessage(err))
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [reload])
+
+  const expiring = ingredients.filter(
+    item => daysUntil(item.expiryDate) <= 3,
+  )
+
+  const items: Item[] =
+    tab === 'ingredients'
+      ? ingredients
+      : tab === 'tools'
+        ? tools
+        : shopping
+
+  const visibleItems = items.filter(item => {
+    const matches = item.name
+      .toLocaleLowerCase('vi')
+      .includes(search.trim().toLocaleLowerCase('vi'))
+
+    return matches && (
+      !expiryOnly ||
+      tab !== 'ingredients' ||
+      ('expiryDate' in item && daysUntil(item.expiryDate) <= 3)
+    )
+  })
+
+  function changeTab(next: Tab) {
+    setTab(next)
+    setSearch('')
+    setExpiryOnly(false)
+    setFormOpen(false)
+  }
+
+  function openForm(item: Item | null = null) {
+    setEditing(item)
+    setName(item?.name ?? '')
+    setQuantity(item && 'quantity' in item ? String(item.quantity) : '1')
+    setUnit(item && 'unit' in item ? item.unit : 'g')
+    setExpiryDate(item && 'expiryDate' in item ? item.expiryDate : '')
+    setCategory(item && 'category' in item ? item.category : 'vegetable')
+    setToolType(item && 'toolType' in item ? item.toolType : 'cooking')
+    setError('')
+    setFormOpen(true)
+  }
+
+  async function saveItem(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (saving || !name.trim()) return
+
+    setSaving(true)
+    setError('')
+
+    try {
+      if (tab === 'ingredients') {
+        const payload = {
+          name: name.trim(),
+          quantity,
+          unit: unit.trim(),
+          expiryDate,
+          category,
+        }
+
+        const result = editing
+          ? await ingredientApi.update(editing.id, payload)
+          : await ingredientApi.create(payload)
+
+        setIngredients(previous =>
+          editing
+            ? previous.map(item => item.id === result.id ? result : item)
+            : [...previous, result],
+        )
+      } else if (tab === 'tools') {
+        const payload = { name: name.trim(), toolType }
+
+        const result = editing
+          ? await kitchenToolApi.update(editing.id, payload)
+          : await kitchenToolApi.create(payload)
+
+        setTools(previous =>
+          editing
+            ? previous.map(item => item.id === result.id ? result : item)
+            : [...previous, result],
+        )
+      } else {
+        const payload = {
+          name: name.trim(),
+          quantity,
+          unit: unit.trim(),
+          status: editing && 'status' in editing
+            ? editing.status
+            : 'pending' as const,
+        }
+
+        const result = editing
+          ? await shoppingItemApi.update(editing.id, payload)
+          : await shoppingItemApi.create(payload)
+
+        setShopping(previous =>
+          editing
+            ? previous.map(item => item.id === result.id ? result : item)
+            : [...previous, result],
+        )
+      }
+
+      setFormOpen(false)
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function removeItem(item: Item) {
+    if (saving || !window.confirm(`Xóa "${item.name}"?`)) return
+    setSaving(true)
+    setError('')
+
+    try {
+      if ('expiryDate' in item) {
+        await ingredientApi.remove(item.id)
+        setIngredients(previous => previous.filter(x => x.id !== item.id))
+      } else if ('toolType' in item) {
+        await kitchenToolApi.remove(item.id)
+        setTools(previous => previous.filter(x => x.id !== item.id))
+      } else {
+        await shoppingItemApi.remove(item.id)
+        setShopping(previous => previous.filter(x => x.id !== item.id))
+      }
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function togglePurchased(item: ShoppingItem) {
+    if (saving) return
+    setSaving(true)
+    setError('')
+
+    try {
+      const result = await shoppingItemApi.update(item.id, {
+        status: item.status === 'pending' ? 'purchased' : 'pending',
+      })
+      setShopping(previous =>
+        previous.map(x => x.id === result.id ? result : x),
+      )
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <main className="app-shell">
+      <div className="pantry-page">
+        <header className="pantry-header">
+          <div>
+            <h1>Tủ nguyên liệu</h1>
+            <p>
+              {loading
+                ? 'Đang tải dữ liệu...'
+                : `${ingredients.length} nguyên liệu · ${tools.length} dụng cụ`}
+            </p>
+          </div>
+          <button
+            className="pantry-add"
+            type="button"
+            aria-label="Thêm mới"
+            disabled={saving || loading}
+            onClick={() => openForm()}
+          >
+            +
+          </button>
+        </header>
+
+        <div className="pantry-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="1.8" width="20" height="20" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="m16 16 5 5" />
+          </svg>
+          <input
+            aria-label="Tìm kiếm"
+            placeholder={`Tìm ${tabs.find(x => x.id === tab)?.label.toLowerCase()}...`}
+            value={search}
+            onChange={event => setSearch(event.target.value)}
+          />
+        </div>
+
+        <div className="pantry-tabs">
+          {tabs.map(item => (
+            <button
+              type="button"
+              key={item.id}
+              disabled={saving}
+              aria-pressed={tab === item.id}
+              className={tab === item.id ? 'active' : ''}
+              onClick={() => changeTab(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        {tab === 'ingredients' && expiring.length > 0 && (
+          <button
+            className="pantry-warning"
+            type="button"
+            onClick={() => setExpiryOnly(previous => !previous)}
+          >
+            <span aria-hidden="true">⚠</span>
+            <div>
+              <strong>{expiring.length} nguyên liệu cần chú ý</strong>
+              <small>
+                {expiryOnly ? 'Xem tất cả nguyên liệu' : 'Xem nguyên liệu sắp hoặc đã hết hạn'}
+              </small>
+            </div>
+            <span>›</span>
+          </button>
+        )}
+
+        {error && !formOpen && (
+          <div className="pantry-error" role="alert">
+            <p>{error}</p>
+            <button type="button" disabled={saving || loading} onClick={() => {
+              setLoading(true)
+              setReload(previous => previous + 1)
+            }}>
+              Thử lại
+            </button>
+          </div>
+        )}
+
+        {loading ? (
+          <div className="pantry-empty">Đang tải dữ liệu...</div>
+        ) : (
+          <div className="pantry-list">
+            {visibleItems.length === 0 && !error && (
+              <div className="pantry-empty">
+                <span>📦</span>
+                <h3>{search || expiryOnly ? 'Không tìm thấy kết quả' : 'Chưa có dữ liệu'}</h3>
+                <p>Thêm và quản lý đồ dùng trong căn bếp của bạn.</p>
+              </div>
+            )}
+
+            {visibleItems.map(item => (
+              <article className="pantry-item" key={`${tab}-${item.id}`}>
+                {'status' in item ? (
+                  <input
+                    type="checkbox"
+                    aria-label={`Đánh dấu đã mua ${item.name}`}
+                    checked={item.status === 'purchased'}
+                    disabled={saving}
+                    onChange={() => void togglePurchased(item)}
+                  />
+                ) : (
+                  <div className="pantry-item-icon" aria-hidden="true">
+                    {'category' in item ? categoryIcons[item.category] : '🍳'}
+                  </div>
+                )}
+
+                <div className="pantry-item-info">
+                  <h3 className={'status' in item && item.status === 'purchased' ? 'purchased' : ''}>
+                    {item.name}
+                  </h3>
+                  {'expiryDate' in item && (
+                    <small className={daysUntil(item.expiryDate) <= 3 ? 'expiring' : ''}>
+                      {expiryLabel(item.expiryDate)} · {categories[item.category]}
+                    </small>
+                  )}
+                  {'toolType' in item && <small>{toolTypes[item.toolType]}</small>}
+                  {'status' in item && (
+                    <small>{item.status === 'purchased' ? 'Đã mua' : 'Chưa mua'}</small>
+                  )}
+                </div>
+
+                {'quantity' in item && (
+                  <strong className="pantry-quantity">
+                    {Number(item.quantity).toLocaleString('vi-VN')} {item.unit}
+                  </strong>
+                )}
+
+                <div className="pantry-actions">
+                  <button type="button" disabled={saving} onClick={() => openForm(item)}>Sửa</button>
+                  <button type="button" disabled={saving} onClick={() => void removeItem(item)}>Xóa</button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {tab === 'ingredients' && shopping.length > 0 && (
+          <section className="pantry-shopping-preview">
+            <header>
+              <div>
+                <h2>Cần mua</h2>
+                <p>Danh sách mua sắm của bạn</p>
+              </div>
+              <button type="button" disabled={saving} onClick={() => changeTab('shopping')}>
+                Xem tất cả
+              </button>
+            </header>
+
+            {shopping.filter(item => item.status === 'pending').slice(0, 3).map(item => (
+              <label key={item.id} className="pantry-shopping-row">
+                <input
+                  type="checkbox"
+                  checked={false}
+                  disabled={saving}
+                  onChange={() => void togglePurchased(item)}
+                />
+                <span>{item.name}</span>
+                <small>{Number(item.quantity).toLocaleString('vi-VN')} {item.unit}</small>
+              </label>
+            ))}
+          </section>
+        )}
+      </div>
+
+      <BottomNav />
+
+      {formOpen && (
+        <div className="pantry-modal-backdrop">
+          <section className="pantry-modal" role="dialog" aria-modal="true" aria-labelledby="pantry-form-title">
+            <header>
+              <h2 id="pantry-form-title">
+                {editing ? 'Chỉnh sửa' : 'Thêm'} {tabs.find(x => x.id === tab)?.label.toLowerCase()}
+              </h2>
+              <button type="button" aria-label="Đóng" disabled={saving} onClick={() => setFormOpen(false)}>×</button>
+            </header>
+
+            <form onSubmit={saveItem}>
+              <label>
+                Tên
+                <input required maxLength={tab === 'ingredients' ? 150 : 255}
+                  value={name} onChange={event => setName(event.target.value)} />
+              </label>
+
+              {tab !== 'tools' && (
+                <div className="pantry-form-row">
+                  <label>
+                    Số lượng
+                    <input type="number" min="0.001" max="999999999.999"
+                      step="0.001" required value={quantity}
+                      onChange={event => setQuantity(event.target.value)} />
+                  </label>
+                  <label>
+                    Đơn vị
+                    <input required maxLength={tab === 'ingredients' ? 30 : 50}
+                      value={unit} onChange={event => setUnit(event.target.value)} />
+                  </label>
+                </div>
+              )}
+
+              {tab === 'ingredients' && (
+                <>
+                  <label>
+                    Hạn sử dụng
+                    <input type="date" required value={expiryDate}
+                      onChange={event => setExpiryDate(event.target.value)} />
+                  </label>
+                  <label>
+                    Danh mục
+                    <select value={category}
+                      onChange={event => setCategory(event.target.value as IngredientCategory)}>
+                      {Object.entries(categories).map(([value, label]) => (
+                        <option key={value} value={value}>{label}</option>
+                      ))}
+                    </select>
+                  </label>
+                </>
+              )}
+
+              {tab === 'tools' && (
+                <label>
+                  Loại dụng cụ
+                  <select value={toolType}
+                    onChange={event => setToolType(event.target.value as KitchenToolType)}>
+                    {Object.entries(toolTypes).map(([value, label]) => (
+                      <option key={value} value={value}>{label}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
+
+              {error && <p className="pantry-error" role="alert">{error}</p>}
+
+              <button className="pantry-submit" type="submit" disabled={saving}>
+                {saving ? 'Đang lưu...' : 'Lưu'}
+              </button>
+            </form>
+          </section>
+        </div>
+      )}
+    </main>
+  )
+}

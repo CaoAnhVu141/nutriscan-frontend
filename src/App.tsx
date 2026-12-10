@@ -1,3 +1,4 @@
+﻿import { PantryPage } from '@/features/pantry/pages/PantryPage'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
@@ -21,10 +22,11 @@ export default function App() {
         <Route path="/recipes" element={<PlaceholderPage title="Công thức" />} />
         <Route path="/scan" element={<PlaceholderPage title="Quét" />} />
         <Route path="/nutrition" element={<PlaceholderPage title="Dinh dưỡng" />} />
-        <Route path="/pantry" element={<PlaceholderPage title="Tủ đồ" />} />
+        <Route path="/pantry" element={<PantryPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
 }
+

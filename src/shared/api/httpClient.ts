@@ -1,4 +1,4 @@
-import { tokenStorage } from '@/shared/auth/tokenStorage'
+﻿import { tokenStorage } from '@/shared/auth/tokenStorage'
 
 export interface ApiErrorDetail {
   field: string
@@ -50,6 +50,7 @@ export function registerSessionExpiredHandler(handler: (() => void) | null) {
 async function parseJson(response: Response): Promise<unknown> {
   const contentType = response.headers.get('content-type') ?? ''
   if (!contentType.includes('application/json')) return null
+  if (response.status === 204) return null
   return response.json()
 }
 
