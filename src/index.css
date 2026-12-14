@@ -23,6 +23,11 @@
   --color-success-border: #b9e2c7;
   --color-focus: #087c36;
   --color-focus-ring: rgba(22, 163, 74, 0.15);
+  /* Màu macro dinh dưỡng — mỗi cái tách biệt, đạt 3:1 trên nền trắng. */
+  --macro-protein: #16a34a;
+  --macro-carbs: #2563c9;
+  --macro-fat: #d97706;
+  --macro-track: #eef2ec;
   --shadow-phone: 0 18px 48px rgba(24, 52, 35, 0.12);
   --motion-fast: 150ms ease;
   --motion-normal: 220ms ease;

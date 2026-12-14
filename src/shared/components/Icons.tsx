@@ -215,3 +215,21 @@ export function BellIcon(props: IconProps) {
     </svg>
   )
 }
+
+export function PencilIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...iconDefaults} {...props}>
+      <path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3Z" />
+      <path d="M15 6l3 3" />
+    </svg>
+  )
+}
+
+export function TrashIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...iconDefaults} {...props}>
+      <path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13" />
+      <path d="M11 11v6M13 11v6" />
+    </svg>
+  )
+}

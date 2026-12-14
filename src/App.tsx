@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
 import { HomePage } from '@/features/home/pages/HomePage'
+import { NutritionPage } from '@/features/nutrition/pages/NutritionPage'
 import { ProfilePage } from '@/features/profile/pages/ProfilePage'
 import { PlaceholderPage } from '@/shared/components/PlaceholderPage'
 import { GuestOnlyRoute, ProtectedRoute } from '@/shared/components/ProtectedRoute'
@@ -21,7 +22,7 @@ export default function App() {
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/recipes" element={<PlaceholderPage title="Công thức" />} />
         <Route path="/scan" element={<PlaceholderPage title="Quét" />} />
-        <Route path="/nutrition" element={<PlaceholderPage title="Dinh dưỡng" />} />
+        <Route path="/nutrition" element={<NutritionPage />} />
         <Route path="/pantry" element={<PantryPage />} />
       </Route>
 

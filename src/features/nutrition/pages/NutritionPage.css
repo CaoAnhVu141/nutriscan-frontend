@@ -1,0 +1,506 @@
+/* NutriScan - Nutrition Page */
+
+.nutrition-page {
+  min-height: 100dvh;
+  padding: calc(16px + env(safe-area-inset-top)) 16px
+    calc(84px + env(safe-area-inset-bottom));
+  background: var(--color-surface-muted);
+}
+
+/* --- Header + điều hướng ngày --- */
+
+.nutrition-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.nutrition-title {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.date-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.date-nav-btn {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  color: var(--color-icon);
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--motion-fast);
+}
+
+.date-nav-btn:hover:not(:disabled) {
+  background: var(--color-surface-muted);
+}
+
+.date-nav-btn:disabled {
+  color: var(--color-border-strong);
+  cursor: not-allowed;
+}
+
+.date-nav-label {
+  min-width: 68px;
+  color: var(--color-heading);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* --- Thông báo & loading --- */
+
+.nutrition-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 11px 12px;
+  border: 1px solid var(--color-error-border);
+  border-radius: 12px;
+  color: var(--color-error-dark);
+  background: var(--color-error-soft);
+  font-size: 0.8125rem;
+}
+
+.nutrition-alert button {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--color-error-border);
+  border-radius: 999px;
+  color: var(--color-error-dark);
+  background: var(--color-surface);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nutrition-loading {
+  display: grid;
+  min-height: 200px;
+  place-items: center;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+/* --- Card chung --- */
+
+.nutrition-card {
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.card-title {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: 0.9375rem;
+  font-weight: 750;
+}
+
+.card-sub {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* --- Card tổng quan calo --- */
+
+.summary-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.calorie-ring {
+  position: relative;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+}
+
+.calorie-ring-arc {
+  transition: stroke-dasharray var(--motion-normal);
+}
+
+.calorie-ring-center {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  text-align: center;
+}
+
+.calorie-ring-value {
+  color: var(--color-heading);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.calorie-ring-unit {
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.summary-side {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.summary-remaining {
+  display: grid;
+  gap: 1px;
+}
+
+.summary-remaining-value {
+  color: var(--color-heading);
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.summary-remaining-label {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.summary-nogoal {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+/* --- Thanh macro --- */
+
+.macro-bars {
+  display: grid;
+  gap: 9px;
+}
+
+.macro-row {
+  display: grid;
+  grid-template-columns: 54px 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.macro-label {
+  color: var(--color-text);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.macro-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--macro-track);
+  overflow: hidden;
+}
+
+.macro-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width var(--motion-normal);
+}
+
+.macro-value {
+  min-width: 40px;
+  color: var(--color-heading);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+/* --- Biểu đồ tuần --- */
+
+.weekly-chart {
+  padding-top: 8px;
+}
+
+.weekly-plot {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  height: 140px;
+}
+
+.weekly-col {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 6px;
+  min-width: 0;
+}
+
+.weekly-bar-track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.weekly-bar {
+  width: 70%;
+  max-width: 26px;
+  min-height: 3px;
+  border-radius: 6px 6px 3px 3px;
+  background: var(--color-primary);
+  transition: height var(--motion-normal);
+}
+
+.weekly-bar[data-empty='true'] {
+  background: var(--macro-track);
+}
+
+.weekly-bar[data-today='true'] {
+  background: var(--color-primary-dark);
+}
+
+.weekly-day {
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.weekly-day[data-today='true'] {
+  color: var(--color-primary-dark);
+  font-weight: 750;
+}
+
+.weekly-goal-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px dashed var(--color-border-strong);
+  pointer-events: none;
+}
+
+.weekly-goal-tag {
+  position: absolute;
+  top: -8px;
+  right: 0;
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  font-size: 0.625rem;
+  font-weight: 600;
+}
+
+/* --- Danh sách bữa ăn --- */
+
+.meals {
+  display: grid;
+  gap: 12px;
+}
+
+.meal-group {
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.meal-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.meal-group-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--color-success-dark);
+  background: var(--color-primary-soft);
+}
+
+.meal-group-title {
+  flex: 1;
+  color: var(--color-heading);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.meal-group-kcal {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.meal-group-add {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  color: var(--color-white);
+  background: var(--color-primary);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--motion-fast),
+    transform var(--motion-fast);
+}
+
+.meal-group-add:active:not(:disabled) {
+  transform: scale(0.92);
+  background: var(--color-primary-dark);
+}
+
+.meal-group-add:disabled {
+  background: var(--color-border-strong);
+  cursor: not-allowed;
+}
+
+.meal-empty {
+  margin: 10px 0 0;
+  color: var(--color-placeholder);
+  font-size: 0.8125rem;
+}
+
+.meal-list {
+  display: grid;
+  gap: 2px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meal-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.meal-item-info {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.meal-item-name {
+  color: var(--color-heading);
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.meal-item-meta {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.meal-item-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.meal-item-actions button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  color: var(--color-success-dark);
+  background: var(--color-primary-soft);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--motion-fast);
+}
+
+.meal-item-actions button:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.meal-item-actions button.danger {
+  color: var(--color-error-dark);
+  background: var(--color-error-soft);
+}
+
+/* --- Form bữa ăn (dùng base .sheet) --- */
+
+.meal-sheet {
+  max-height: min(90dvh, 680px);
+  gap: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.meal-field {
+  display: grid;
+  gap: 7px;
+}
+
+.meal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.meal-grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.meal-sheet .input-shell {
+  min-height: 46px;
+}
+
+.meal-sheet .input-shell input {
+  height: 44px;
+}
+
+@media (min-width: 431px) {
+  .nutrition-page {
+    min-height: calc(100dvh - 48px);
+  }
+}
