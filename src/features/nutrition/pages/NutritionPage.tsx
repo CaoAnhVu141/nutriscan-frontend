@@ -6,7 +6,6 @@ import { MealLogSheet } from '@/features/nutrition/components/MealLogSheet'
 import { WeeklyChart } from '@/features/nutrition/components/WeeklyChart'
 import {
   MEAL_TYPES,
-  MEAL_TYPE_LABEL,
   formatGram,
   formatKcal,
   toNumber,
