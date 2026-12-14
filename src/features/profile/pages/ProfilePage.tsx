@@ -49,6 +49,7 @@ import {
   HistoryIcon,
   LogoutIcon,
 } from '@/shared/components/Icons'
+import '@/shared/styles/sheet.css'
 import './ProfilePage.css'
 
 const EMPTY_PROFILE: UserProfile = {
