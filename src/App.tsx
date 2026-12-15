@@ -1,4 +1,5 @@
-﻿import { PantryPage } from '@/features/pantry/pages/PantryPage'
+import { ScanPage } from '@/features/scan/pages/ScanPage'
+import { PantryPage } from '@/features/pantry/pages/PantryPage'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
@@ -21,7 +22,7 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/recipes" element={<PlaceholderPage title="Công thức" />} />
-        <Route path="/scan" element={<PlaceholderPage title="Quét" />} />
+        <Route path="/scan" element={<ScanPage />} />
         <Route path="/nutrition" element={<NutritionPage />} />
         <Route path="/pantry" element={<PantryPage />} />
       </Route>
