@@ -1,4 +1,4 @@
-﻿import { tokenStorage } from '@/shared/auth/tokenStorage'
+import { tokenStorage } from '@/shared/auth/tokenStorage'
 
 export interface ApiErrorDetail {
   field: string
@@ -76,10 +76,10 @@ async function rawRequest(
   { method = 'GET', body, auth = true }: RequestOptions,
 ): Promise<Response> {
   const controller = new AbortController()
-  const timeoutId = window.setTimeout(() => controller.abort(), requestTimeout)
+  const timeoutId = window.setTimeout(() => controller.abort(), body instanceof FormData ? Math.max(requestTimeout, 90000) : requestTimeout)
 
   const headers: Record<string, string> = { Accept: 'application/json' }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  if (body !== undefined && !(body instanceof FormData)) headers['Content-Type'] = 'application/json'
 
   if (auth) {
     const accessToken = tokenStorage.getAccessToken()
@@ -90,7 +90,7 @@ async function rawRequest(
     return await fetch(`${apiBaseUrl}${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body instanceof FormData ? body : body === undefined ? undefined : JSON.stringify(body),
       signal: controller.signal,
     })
   } catch (error) {

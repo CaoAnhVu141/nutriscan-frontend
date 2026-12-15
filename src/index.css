@@ -80,3 +80,43 @@ input {
     color-scheme: light;
   }
 }
+
+/* UI/UX improvements */
+
+:root {
+  --color-primary: #237a46;
+  --color-primary-dark: #196438;
+  --color-primary-pressed: #14532d;
+  --color-primary-soft: #e8f5ec;
+  --color-surface-muted: #f6f8f4;
+  --color-heading: #172b21;
+  --color-focus-ring: rgba(35, 122, 70, 0.16);
+  --radius-card: 18px;
+  --radius-input: 14px;
+  --shadow-card: 0 4px 16px rgba(24, 52, 35, 0.06);
+}
+
+body {
+  line-height: 1.5;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+  -webkit-text-fill-color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-normal: 0ms;
+  }
+}
