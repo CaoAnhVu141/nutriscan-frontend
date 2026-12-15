@@ -1,3 +1,4 @@
+import GoogleAuthButton from '../components/GoogleAuthButton'
 import {
   useMemo,
   useRef,
@@ -13,7 +14,7 @@ import {
   CheckCircleIcon,
   EyeIcon,
   EyeOffIcon,
-  GoogleIcon,
+
   LockIcon,
   MailIcon,
   UserIcon,
@@ -362,16 +363,7 @@ export function RegisterPage() {
 
           <div className="divider" aria-hidden="true"><span>hoặc</span></div>
 
-          <button
-            className="google-button"
-            type="button"
-            disabled
-            title="Backend chưa hỗ trợ đăng ký Google"
-          >
-            <GoogleIcon className="icon" width="20" height="20" />
-            <span>Đăng ký với Google</span>
-            <span className="coming-soon">Sắp có</span>
-          </button>
+          <GoogleAuthButton mode="register" disabled={!acceptedTerms} />
         </form>
 
         <p className="login-prompt">

@@ -1,3 +1,4 @@
+import GoogleAuthButton from '../components/GoogleAuthButton'
 
 import { loginAccount } from '@/features/auth/api/authApi'
 import { ApiError } from '@/shared/api/httpClient'
@@ -9,7 +10,7 @@ import {
   BrandIcon,
   EyeIcon,
   EyeOffIcon,
-  GoogleIcon,
+
   LockIcon,
   MailIcon,
 } from '@/shared/components/Icons'
@@ -378,20 +379,7 @@ const location = useLocation()
             <span>hoặc</span>
           </div>
 
-          <button
-            className="google-button"
-            type="button"
-            disabled
-            title="Chưa kết nối Google OAuth2"
-          >
-            <GoogleIcon
-              className="icon"
-              width="20"
-              height="20"
-            />
-            <span>Đăng nhập với Google</span>
-            <span className="coming-soon">Sắp có</span>
-          </button>
+          <GoogleAuthButton mode="login" />
         </form>
 
         <p className="login-prompt">

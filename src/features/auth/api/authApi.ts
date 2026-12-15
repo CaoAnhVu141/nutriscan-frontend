@@ -20,3 +20,10 @@ export function loginAccount(payload: LoginPayload) {
     payload,
   )
 }
+
+export function googleLoginAccount(credential: string) {
+  return postJson<
+    ApiResponse<LoginResponse>,
+    { credential: string }
+  >('/auth/google', { credential })
+}
