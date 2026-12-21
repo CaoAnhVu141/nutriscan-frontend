@@ -1,7 +1,7 @@
 ﻿
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuth } from '@/shared/auth/AuthContext'
+import { useAuth } from '@/shared/auth/authContextValue'
 import { BottomNav } from '@/shared/components/BottomNav'
 import {
   BellIcon,

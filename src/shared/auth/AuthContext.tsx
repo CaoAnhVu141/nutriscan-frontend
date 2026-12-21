@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -11,18 +9,7 @@ import { fetchCurrentUser } from '@/features/user/api/userApi'
 import type { CurrentUser } from '@/features/user/types/user'
 import { registerSessionExpiredHandler } from '@/shared/api/httpClient'
 import { tokenStorage } from '@/shared/auth/tokenStorage'
-
-interface AuthContextValue {
-  user: CurrentUser | null
-  isLoading: boolean
-  isAuthenticated: boolean
-  login: (accessToken: string, refreshToken: string) => Promise<void>
-  logout: () => void
-  reloadUser: () => Promise<void>
-  applyUser: (next: CurrentUser) => void
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null)
+import { AuthContext, type AuthContextValue } from '@/shared/auth/authContextValue'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<CurrentUser | null>(null)
@@ -62,10 +49,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Khi refresh token cũng hết hạn, httpClient gọi ngược vào đây
   useEffect(() => {
     registerSessionExpiredHandler(logout)
+    return () => registerSessionExpiredHandler(null)
   }, [logout])
 
   useEffect(() => {
-    void loadUser()
+    queueMicrotask(() => void loadUser())
   }, [loadUser])
 
   const value = useMemo<AuthContextValue>(
@@ -84,8 +72,3 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
-export function useAuth() {
-  const context = useContext(AuthContext)
-  if (!context) throw new Error('useAuth phải nằm trong <AuthProvider>')
-  return context
-}

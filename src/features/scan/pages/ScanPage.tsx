@@ -15,12 +15,12 @@ export function ScanPage() {
   const [error,setError] = useState('')
   const [done,setDone] = useState(false)
   useEffect(() => { document.title = 'Quét nguyên liệu | NutriScan' }, [])
-  useEffect(() => { if (!file) { setPreview(''); return }; const url=URL.createObjectURL(file); setPreview(url); return () => URL.revokeObjectURL(url) }, [file])
+  useEffect(() => { return () => { if (preview) URL.revokeObjectURL(preview) } }, [preview])
   function choose(next?: File) {
     if (!next) return
-    setError(''); setRows([]); setDone(false); setFile(null)
+    setError(''); setRows([]); setDone(false); setFile(null); setPreview('')
     if (!['image/jpeg','image/png','image/webp'].includes(next.type) || next.size > 5*1024*1024) { setError('Chọn ảnh JPG, PNG hoặc WebP tối đa 5 MB.'); return }
-    setFile(next)
+    setFile(next); setPreview(URL.createObjectURL(next))
   }
   function update(i:number, patch:Partial<ScanRow>) { setRows(old => old.map((r,j) => i===j ? {...r,...patch} : r)) }
   async function scan() {

@@ -1,4 +1,4 @@
-import type { SVGProps } from 'react'
+import type { ReactNode, SVGProps } from 'react'
 import type { MealType } from '@/features/nutrition/types/nutrition'
 
 type IconProps = SVGProps<SVGSVGElement>
@@ -11,7 +11,7 @@ const base = {
   strokeWidth: 1.7,
 } as const
 
-const PATHS: Record<MealType, React.ReactNode> = {
+const PATHS: Record<MealType, ReactNode> = {
   // Mặt trời mọc — bữa sáng
   breakfast: (
     <>

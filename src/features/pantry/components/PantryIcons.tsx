@@ -1,4 +1,4 @@
-import type { SVGProps } from 'react'
+import type { ReactNode, SVGProps } from 'react'
 import type {
   IngredientCategory,
   KitchenToolType,
@@ -22,7 +22,7 @@ function Svg({ children, ...props }: IconProps) {
   )
 }
 
-const CATEGORY_PATHS: Record<IngredientCategory, React.ReactNode> = {
+const CATEGORY_PATHS: Record<IngredientCategory, ReactNode> = {
   vegetable: (
     <>
       <path d="M12 21c-4 0-7-3-7-7 0-3.5 3-6 7-6s7 2.5 7 6c0 4-3 7-7 7Z" />
@@ -101,7 +101,7 @@ export function CategoryIcon({
   return <Svg {...props}>{CATEGORY_PATHS[category] ?? CATEGORY_PATHS.other}</Svg>
 }
 
-const TOOL_PATHS: Record<KitchenToolType, React.ReactNode> = {
+const TOOL_PATHS: Record<KitchenToolType, ReactNode> = {
   cooking: (
     <>
       <path d="M4 12h12a0 0 0 0 1 0 0v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-3Z" />

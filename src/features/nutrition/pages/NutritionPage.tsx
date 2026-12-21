@@ -96,7 +96,7 @@ export function NutritionPage() {
   }, [logDate])
 
   useEffect(() => {
-    void load()
+    queueMicrotask(() => void load())
   }, [load])
 
   const logsByType = useMemo(() => {

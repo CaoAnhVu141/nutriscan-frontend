@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import './ConfirmDialog.css'
 
 export interface ConfirmOptions {
@@ -23,20 +23,18 @@ export function ConfirmDialog({
 }) {
   const confirmRef = useRef<HTMLButtonElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
+  const titleId = useId()
+  const messageId = useId()
 
-  useEffect(() => {
-    confirmRef.current?.focus()
-  }, [])
-
-  // Trả focus về nơi đã mở dialog khi đóng.
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null
+    confirmRef.current?.focus()
     return () => opener?.focus?.()
   }, [])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !isBusy) {
         onCancel()
         return
       }
@@ -62,25 +60,25 @@ export function ConfirmDialog({
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [onCancel])
+  }, [isBusy, onCancel])
 
   const tone = options.tone ?? 'danger'
 
   return (
-    <div className="confirm-backdrop" role="presentation" onClick={onCancel}>
+    <div className="confirm-backdrop" role="presentation" onClick={isBusy ? undefined : onCancel}>
       <div
         ref={dialogRef}
         className="confirm-dialog"
         role="alertdialog"
         aria-modal="true"
-        aria-labelledby="confirm-title"
-        aria-describedby="confirm-message"
+        aria-labelledby={titleId}
+        aria-describedby={messageId}
         onClick={(event) => event.stopPropagation()}
       >
-        <h2 id="confirm-title" className="confirm-title">
+        <h2 id={titleId} className="confirm-title">
           {options.title}
         </h2>
-        <p id="confirm-message" className="confirm-message">
+        <p id={messageId} className="confirm-message">
           {options.message}
         </p>
 

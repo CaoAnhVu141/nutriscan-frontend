@@ -39,7 +39,7 @@ import type {
   EditableUserProfile,
   UserProfile,
 } from '@/features/user/types/user'
-import { useAuth } from '@/shared/auth/AuthContext'
+import { useAuth } from '@/shared/auth/authContextValue'
 import { SavingOverlay } from '@/shared/components/SavingOverlay'
 import {
   ArrowLeftIcon,

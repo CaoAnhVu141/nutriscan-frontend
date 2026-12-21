@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import type { ApiResponse } from '@/features/auth/types/auth'
 import type { CurrentUser } from '@/features/user/types/user'
 import { ApiError } from '@/shared/api/httpClient'
-import { useAuth } from '@/shared/auth/AuthContext'
+import { useAuth } from '@/shared/auth/authContextValue'
 
 
 export function useProfileSave() {

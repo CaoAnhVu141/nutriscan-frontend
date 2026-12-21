@@ -70,11 +70,8 @@ export function MealLogSheet({
   const formRef = useRef<HTMLFormElement>(null)
 
   useEffect(() => {
-    firstRef.current?.focus()
-  }, [])
-
-  useEffect(() => {
     const opener = document.activeElement as HTMLElement | null
+    firstRef.current?.focus()
     return () => opener?.focus?.()
   }, [])
 

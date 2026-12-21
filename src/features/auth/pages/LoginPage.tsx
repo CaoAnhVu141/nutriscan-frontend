@@ -4,7 +4,7 @@ import { loginAccount } from '@/features/auth/api/authApi'
 import { ApiError } from '@/shared/api/httpClient'
 import { useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { useAuth } from '@/shared/auth/AuthContext'
+import { useAuth } from '@/shared/auth/authContextValue'
 import {
   ArrowLeftIcon,
   BrandIcon,
