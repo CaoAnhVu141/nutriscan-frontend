@@ -240,6 +240,13 @@
   gap: 10px;
 }
 
+.scan-quantity-hint {
+  margin: -2px 0 2px;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
 .scan-error {
   margin-top: 16px;
   padding: 12px;
