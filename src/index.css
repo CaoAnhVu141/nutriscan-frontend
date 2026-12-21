@@ -1,16 +1,16 @@
 :root {
   --phone-max-width: 430px;
-  --color-primary: #16a34a;
-  --color-primary-dark: #11813b;
-  --color-primary-pressed: #0d6b31;
-  --color-primary-soft: #eefbf2;
-  --color-heading: #07170e;
+  --color-primary: #237a46;
+  --color-primary-dark: #196438;
+  --color-primary-pressed: #14532d;
+  --color-primary-soft: #e8f5ec;
+  --color-heading: #172b21;
   --color-text: #253b2e;
   --color-text-muted: #415448;
   --color-icon: #40594a;
   --color-placeholder: #52685b;
   --color-surface: #ffffff;
-  --color-surface-muted: #f2f6f3;
+  --color-surface-muted: #f6f8f4;
   --color-white: #ffffff;
   --color-border: #ced9d1;
   --color-border-strong: #b6c5ba;
@@ -22,7 +22,10 @@
   --color-success-dark: #126c35;
   --color-success-border: #b9e2c7;
   --color-focus: #087c36;
-  --color-focus-ring: rgba(22, 163, 74, 0.15);
+  --color-focus-ring: rgba(35, 122, 70, 0.16);
+  --radius-card: 18px;
+  --radius-input: 14px;
+  --shadow-card: 0 4px 16px rgba(24, 52, 35, 0.06);
   /* Màu macro dinh dưỡng — mỗi cái tách biệt, đạt 3:1 trên nền trắng. */
   --macro-protein: #16a34a;
   --macro-carbs: #2563c9;
@@ -34,6 +37,7 @@
 
   color: var(--color-text);
   background: #e8ede9;
+  line-height: 1.5;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
     Arial, sans-serif;
   font-synthesis: none;
@@ -60,7 +64,9 @@ body {
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
 }
 
@@ -79,29 +85,6 @@ input {
   :root {
     color-scheme: light;
   }
-}
-
-/* UI/UX improvements */
-
-:root {
-  --color-primary: #237a46;
-  --color-primary-dark: #196438;
-  --color-primary-pressed: #14532d;
-  --color-primary-soft: #e8f5ec;
-  --color-surface-muted: #f6f8f4;
-  --color-heading: #172b21;
-  --color-focus-ring: rgba(35, 122, 70, 0.16);
-  --radius-card: 18px;
-  --radius-input: 14px;
-  --shadow-card: 0 4px 16px rgba(24, 52, 35, 0.06);
-}
-
-body {
-  line-height: 1.5;
-}
-
-button, input, select, textarea {
-  font-family: inherit;
 }
 
 :where(button, a, input, select, textarea):focus-visible {

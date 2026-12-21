@@ -1,16 +1,23 @@
-# React + Vite
+# NutriScan frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Giao diện NutriScan dùng React 18, TypeScript, React Router và Vite. Source được tổ chức theo tính năng trong `src/features`; mã dùng chung nằm trong `src/shared`.
 
-Currently, two official plugins are available:
+## Chạy dự án
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Yêu cầu Node.js 22.13 trở lên. Cài dependency bằng `npm ci`, sao chép `.env.example` thành `.env` nếu cần cấu hình API, sau đó chạy `npm run dev`.
 
-## React Compiler
+Các lệnh kiểm tra:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- `npm run lint`: kiểm tra quy tắc code.
+- `npm run typecheck`: kiểm tra TypeScript.
+- `npm run build`: tạo bản production trong `dist`.
 
-## Expanding the ESLint configuration
+## Cấu trúc
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `src/features/auth`, `home`, `nutrition`, `pantry`, `profile`, `scan`, `user`: trang, component, API và kiểu dữ liệu theo từng tính năng.
+- `src/shared/api/httpClient.ts`: HTTP client duy nhất, xử lý lỗi, token và refresh phiên.
+- `src/shared/auth`: trạng thái đăng nhập và lưu token.
+- `src/shared/components`: điều hướng, dialog và thành phần dùng chung.
+- `src/index.css`: màu sắc, typography, focus và motion token toàn ứng dụng.
+
+Khi thêm tính năng, đặt API, types, component và page trong thư mục feature tương ứng. Dùng token CSS hiện có và giữ tên có thể truy cập bằng bàn phím/đọc màn hình cho mọi điều khiển tương tác.
