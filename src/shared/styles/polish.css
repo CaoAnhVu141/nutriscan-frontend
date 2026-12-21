@@ -1,0 +1,101 @@
+/* Nhịp thị giác dùng chung cho các trang trong ứng dụng. */
+:root {
+  --radius-card: 22px;
+  --radius-input: 15px;
+  --shadow-card: 0 10px 28px rgba(24, 52, 35, 0.075);
+  --shadow-control: 0 5px 14px rgba(24, 52, 35, 0.075);
+  --page-wash: linear-gradient(180deg, #f2f8f2 0, #f7faf6 300px, #f8faf7 100%);
+}
+
+.app-shell :is(.home-page, .nutrition-page, .pantry-page, .profile-page) {
+  background: var(--page-wash);
+}
+
+:where(.home-page, .nutrition-page, .pantry-page, .profile-page) > :first-child {
+  position: relative;
+}
+
+:where(.home-page, .nutrition-page, .pantry-page, .profile-page) h1 {
+  font-size: clamp(1.45rem, 6vw, 1.85rem);
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+}
+
+:where(.home-page, .nutrition-page, .pantry-page, .profile-page) h2 {
+  letter-spacing: -0.025em;
+}
+
+.nutrition-page .nutrition-card,
+.profile-page .profile-card,
+.pantry-page .pantry-item,
+.home-page .home-nutrition,
+.home-page .home-suggestion-card {
+  border-color: rgba(35, 122, 70, 0.09);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.pantry-page .pantry-search,
+.nutrition-page .date-nav,
+.home-page .home-bell,
+.register-page .back-button,
+.register-page .input-shell {
+  border-radius: var(--radius-input);
+  box-shadow: var(--shadow-control);
+}
+
+.register-page .primary-button,
+.pantry-page .pantry-add,
+.home-page .scan-cta {
+  box-shadow: 0 8px 20px rgba(35, 122, 70, 0.17);
+}
+
+:where(.home-page, .nutrition-page, .pantry-page, .profile-page, .register-page) button:not(:disabled),
+:where(.home-page, .nutrition-page, .pantry-page, .profile-page, .register-page) a {
+  transition: color var(--motion-fast), background-color var(--motion-fast),
+    border-color var(--motion-fast), box-shadow var(--motion-fast),
+    transform var(--motion-fast);
+}
+
+@media (hover: hover) {
+  .home-page .home-suggestion-card:hover,
+  .pantry-page .pantry-item:hover {
+    box-shadow: 0 14px 32px rgba(24, 52, 35, 0.105);
+  }
+}
+
+.home-page .home-nutrition,
+.nutrition-page .nutrition-card,
+.profile-page .profile-card {
+  padding: 18px;
+}
+
+.pantry-page .pantry-tabs {
+  border-radius: 16px;
+  background: #e9f1e9;
+}
+
+.pantry-page .pantry-tabs button {
+  min-height: 44px;
+}
+
+.nutrition-page .date-nav-btn {
+  width: 40px;
+  height: 40px;
+}
+
+.profile-page .chip,
+.profile-page .ghost-button {
+  min-height: 44px;
+}
+
+.register-page .primary-button {
+  border-radius: 15px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.home-page, .nutrition-page, .pantry-page, .profile-page, .register-page) button,
+  :where(.home-page, .nutrition-page, .pantry-page, .profile-page, .register-page) a {
+    transition: none;
+  }
+}
