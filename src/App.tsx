@@ -9,6 +9,7 @@ import { ProfilePage } from '@/features/profile/pages/ProfilePage'
 import { PlaceholderPage } from '@/shared/components/PlaceholderPage'
 import { GuestOnlyRoute, ProtectedRoute } from '@/shared/components/ProtectedRoute'
 import './App.css'
+import '@/shared/styles/polish.css'
 
 export default function App() {
   return (
