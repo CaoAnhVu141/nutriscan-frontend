@@ -25,7 +25,8 @@ import type {
   WeeklyNutrition,
 } from '@/features/nutrition/types/nutrition'
 import { ApiError } from '@/shared/api/httpClient'
-import { BottomNav } from '@/shared/components/BottomNav'
+import { AppPage } from '@/shared/components/AppPage'
+import { usePageTitle } from '@/shared/hooks/usePageTitle'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import { SavingOverlay } from '@/shared/components/SavingOverlay'
 import {
@@ -70,9 +71,7 @@ export function NutritionPage() {
   const [defaultType, setDefaultType] = useState<MealType>('lunch')
   const [confirming, setConfirming] = useState<MealLog | null>(null)
 
-  useEffect(() => {
-    document.title = 'Dinh dưỡng | NutriScan'
-  }, [])
+  usePageTitle('Dinh dưỡng')
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -172,7 +171,7 @@ export function NutritionPage() {
   }
 
   return (
-    <main className="app-shell">
+    <AppPage>
       <div className="nutrition-page">
         <header className="nutrition-header">
           <h1 className="nutrition-title">Dinh dưỡng</h1>
@@ -324,7 +323,6 @@ export function NutritionPage() {
         ) : null}
       </div>
 
-      <BottomNav />
 
       {sheetOpen ? (
         <MealLogSheet
@@ -359,6 +357,6 @@ export function NutritionPage() {
       ) : null}
 
       {saving ? <SavingOverlay /> : null}
-    </main>
+    </AppPage>
   )
 }

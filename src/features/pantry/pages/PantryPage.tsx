@@ -1,6 +1,8 @@
 ﻿import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { BottomNav } from '@/shared/components/BottomNav'
+import { AppPage } from '@/shared/components/AppPage'
+import { usePageTitle } from '@/shared/hooks/usePageTitle'
+import { INGREDIENT_CATEGORIES } from '@/features/pantry/constants/ingredientCategories'
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import {
   ingredientApi,
@@ -29,20 +31,7 @@ import './PantryPage.css'
 type Tab = 'ingredients' | 'tools' | 'shopping'
 type Item = Ingredient | KitchenTool | ShoppingItem
 
-const categories: Record<IngredientCategory, string> = {
-  vegetable: 'Rau củ',
-  fruit: 'Trái cây',
-  meat: 'Thịt',
-  seafood: 'Hải sản',
-  dairy: 'Sữa',
-  egg: 'Trứng',
-  grain: 'Ngũ cốc',
-  legume: 'Đậu',
-  nut: 'Các loại hạt',
-  spice: 'Gia vị',
-  beverage: 'Đồ uống',
-  other: 'Khác',
-}
+const categories = INGREDIENT_CATEGORIES
 
 /** Màu nền ô icon theo nhóm, để phân biệt nhanh khi lướt danh sách. */
 const categoryTone: Record<IngredientCategory, string> = {
@@ -123,9 +112,7 @@ export function PantryPage() {
   const [reload, setReload] = useState(0)
   const [confirming, setConfirming] = useState<Item | null>(null)
 
-  useEffect(() => {
-    document.title = 'Tủ nguyên liệu | NutriScan'
-  }, [])
+  usePageTitle('Tủ nguyên liệu')
 
   useEffect(() => {
     let active = true
@@ -307,7 +294,7 @@ export function PantryPage() {
   }
 
   return (
-    <main className="app-shell">
+    <AppPage>
       <div className="pantry-page">
         <header className="pantry-header">
           <div>
@@ -527,7 +514,6 @@ export function PantryPage() {
         )}
       </div>
 
-      <BottomNav />
 
       {formOpen && (
         <div className="pantry-modal-backdrop">
@@ -619,6 +605,6 @@ export function PantryPage() {
           }}
         />
       )}
-    </main>
+    </AppPage>
   )
 }

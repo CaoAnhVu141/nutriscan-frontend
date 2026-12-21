@@ -1,8 +1,9 @@
 ﻿
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/shared/auth/authContextValue'
-import { BottomNav } from '@/shared/components/BottomNav'
+import { AppPage } from '@/shared/components/AppPage'
+import { usePageTitle } from '@/shared/hooks/usePageTitle'
 import {
   BellIcon,
   CameraIcon,
@@ -246,9 +247,7 @@ export function HomePage() {
   const [failedAvatarUrl, setFailedAvatarUrl] =
     useState<string | null>(null)
 
-  useEffect(() => {
-    document.title = 'Trang chủ | NutriScan'
-  }, [])
+  usePageTitle('Trang chủ')
 
   if (!user) return null
 
@@ -266,7 +265,7 @@ export function HomePage() {
     user.profile?.suggestedDailyCalorie ?? null
 
   return (
-    <main className="app-shell">
+    <AppPage>
       <div className="home-page">
         <header className="home-topbar">
           <Link
@@ -369,7 +368,6 @@ export function HomePage() {
         </div>
       </div>
 
-      <BottomNav />
-    </main>
+    </AppPage>
   )
 }

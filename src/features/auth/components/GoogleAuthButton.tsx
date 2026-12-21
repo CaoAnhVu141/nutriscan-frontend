@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { GoogleLogin } from '@react-oauth/google'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '@/shared/auth/AuthContext'
+import { useAuth } from '@/shared/auth/authContextValue'
 import { googleLoginAccount } from '@/features/auth/api/authApi'
 
 type Props = {

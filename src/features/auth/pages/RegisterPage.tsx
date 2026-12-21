@@ -8,6 +8,8 @@ import {
 } from 'react'
 import { registerAccount } from '@/features/auth/api/authApi'
 import { ApiError } from '@/shared/api/httpClient'
+import { AppPage } from '@/shared/components/AppPage'
+import { usePageTitle } from '@/shared/hooks/usePageTitle'
 import {
   ArrowLeftIcon,
   BrandIcon,
@@ -76,6 +78,7 @@ function getPasswordStrength(password: string) {
 }
 
 export function RegisterPage() {
+  usePageTitle('Đăng ký')
   const [values, setValues] = useState<FormValues>(initialValues)
   const [errors, setErrors] = useState<FormErrors>({})
   const [acceptedTerms, setAcceptedTerms] = useState(false)
@@ -196,7 +199,7 @@ export function RegisterPage() {
   }
 
   return (
-    <main className="app-shell">
+    <AppPage navigation={false}>
       <section className="register-page" aria-labelledby="register-title">
         <button className="back-button" type="button" onClick={handleBack} aria-label="Quay lại">
           <ArrowLeftIcon className="icon" width="22" height="22" />
@@ -370,6 +373,6 @@ export function RegisterPage() {
           Đã có tài khoản? <a className="login-link" href="/login">Đăng nhập</a>
         </p>
       </section>
-    </main>
+    </AppPage>
   )
 }

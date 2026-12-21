@@ -5,6 +5,8 @@ import { ApiError } from '@/shared/api/httpClient'
 import { useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/shared/auth/authContextValue'
+import { AppPage } from '@/shared/components/AppPage'
+import { usePageTitle } from '@/shared/hooks/usePageTitle'
 import {
   ArrowLeftIcon,
   BrandIcon,
@@ -17,6 +19,7 @@ import {
 import './LoginPage.css'
 
 export function LoginPage() {
+  usePageTitle('Đăng nhập')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -131,7 +134,7 @@ const location = useLocation()
   }
 
   return (
-    <main className="app-shell">
+    <AppPage navigation={false}>
       <section
         className="register-page login-page"
         aria-labelledby="login-title"
@@ -389,6 +392,6 @@ const location = useLocation()
           </a>
         </p>
       </section>
-    </main>
+    </AppPage>
   )
 }

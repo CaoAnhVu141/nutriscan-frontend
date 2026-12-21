@@ -8,7 +8,7 @@
   align-items: flex-end;
   justify-content: center;
   padding: 16px;
-  background: rgba(7, 23, 14, 0.52);
+  background: var(--color-overlay);
   overscroll-behavior: contain;
   animation: sheetFadeIn var(--motion-normal);
 }

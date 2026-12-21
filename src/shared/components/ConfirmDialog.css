@@ -7,7 +7,7 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(7, 23, 14, 0.5);
+  background: var(--color-overlay);
   overscroll-behavior: contain;
   animation: confirmFadeIn var(--motion-fast);
 }

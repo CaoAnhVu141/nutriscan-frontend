@@ -41,6 +41,8 @@ import type {
 } from '@/features/user/types/user'
 import { useAuth } from '@/shared/auth/authContextValue'
 import { SavingOverlay } from '@/shared/components/SavingOverlay'
+import { AppPage } from '@/shared/components/AppPage'
+import { usePageTitle } from '@/shared/hooks/usePageTitle'
 import {
   ArrowLeftIcon,
   BookmarkIcon,
@@ -101,6 +103,7 @@ function numberInRange(min: number, max: number, unit: string) {
 }
 
 export function ProfilePage() {
+  usePageTitle('Hồ sơ')
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const { save, isSaving, saveError, clearSaveError } = useProfileSave()
@@ -230,7 +233,7 @@ export function ProfilePage() {
   if (!user) return null
 
   return (
-    <main className="app-shell">
+    <AppPage navigation={false}>
       <section className="profile-page" aria-labelledby="profile-title">
         <header className="profile-header">
           <button
@@ -533,6 +536,6 @@ export function ProfilePage() {
       ) : null}
 
       {isSaving ? <SavingOverlay /> : null}
-    </main>
+    </AppPage>
   )
 }
