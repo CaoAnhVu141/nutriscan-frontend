@@ -6,7 +6,7 @@ import { RegisterPage } from '@/features/auth/pages/RegisterPage'
 import { HomePage } from '@/features/home/pages/HomePage'
 import { NutritionPage } from '@/features/nutrition/pages/NutritionPage'
 import { ProfilePage } from '@/features/profile/pages/ProfilePage'
-import { PlaceholderPage } from '@/shared/components/PlaceholderPage'
+import { RecipesPage } from '@/features/recipes/pages/RecipesPage'
 import { GuestOnlyRoute, ProtectedRoute } from '@/shared/components/ProtectedRoute'
 import './App.css'
 import '@/shared/styles/polish.css'
@@ -22,7 +22,7 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/recipes" element={<PlaceholderPage title="Công thức" />} />
+        <Route path="/recipes" element={<RecipesPage />} />
         <Route path="/scan" element={<ScanPage />} />
         <Route path="/nutrition" element={<NutritionPage />} />
         <Route path="/pantry" element={<PantryPage />} />
