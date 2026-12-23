@@ -5,7 +5,8 @@ import type { Ingredient } from '@/features/pantry/types/pantry'
 import { AppPage } from '@/shared/components/AppPage'
 import { ArrowLeftIcon, CloseIcon, PantryIcon, RecipeIcon } from '@/shared/components/Icons'
 import { usePageTitle } from '@/shared/hooks/usePageTitle'
-import { RECIPES, type Recipe, type RecipeCategory } from '../data/recipes'
+import { recipeApi } from '../api/recipeApi'
+import type { CatalogRecipe, RecipeCategory, SavedRecipe } from '../types/recipe'
 import './RecipesPage.css'
 
 type Filter = 'all' | 'available' | RecipeCategory
@@ -22,7 +23,7 @@ function normalize(value: string) {
   return value.trim().toLocaleLowerCase('vi-VN')
 }
 
-function missingIngredients(recipe: Recipe, pantry: Set<string>) {
+function missingIngredients(recipe: CatalogRecipe, pantry: Set<string>) {
   return recipe.ingredients.filter((ingredient) => !pantry.has(normalize(ingredient)))
 }
 
@@ -31,9 +32,19 @@ export function RecipesPage() {
   const [ingredients, setIngredients] = useState<Ingredient[]>([])
   const [pantryLoading, setPantryLoading] = useState(true)
   const [pantryError, setPantryError] = useState(false)
+  const [catalog, setCatalog] = useState<CatalogRecipe[]>([])
+  const [saved, setSaved] = useState<SavedRecipe[]>([])
+  const [catalogLoading, setCatalogLoading] = useState(true)
+  const [catalogError, setCatalogError] = useState('')
+  const [savedLoading, setSavedLoading] = useState(true)
+  const [savedError, setSavedError] = useState('')
+  const [actionError, setActionError] = useState('')
+  const [generating, setGenerating] = useState(false)
+  const [busyId, setBusyId] = useState<number | null>(null)
+  const [tab, setTab] = useState<'catalog' | 'saved'>('catalog')
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
-  const [selected, setSelected] = useState<Recipe | null>(null)
+  const [selected, setSelected] = useState<{ kind: 'catalog'; recipe: CatalogRecipe } | { kind: 'saved'; recipe: SavedRecipe } | null>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const detailRef = useRef<HTMLElement>(null)
 
@@ -45,6 +56,59 @@ export function RecipesPage() {
       .finally(() => { if (active) setPantryLoading(false) })
     return () => { active = false }
   }, [])
+
+  useEffect(() => {
+    let active = true
+    recipeApi.catalog().then((items) => { if (active) setCatalog(items) })
+      .catch((error: Error) => { if (active) setCatalogError(error.message) })
+      .finally(() => { if (active) setCatalogLoading(false) })
+    recipeApi.listSaved().then((items) => { if (active) setSaved(items) })
+      .catch((error: Error) => { if (active) setSavedError(error.message) })
+      .finally(() => { if (active) setSavedLoading(false) })
+    return () => { active = false }
+  }, [])
+
+  async function generateRecipes() {
+    setActionError('')
+    setGenerating(true)
+    try {
+      const suggestions = await recipeApi.generate()
+      const items = await recipeApi.listSaved()
+      setSaved(items)
+      setSavedError('')
+      setTab('saved')
+      if (suggestions.length === 0) setActionError('Chưa tìm được món phù hợp. Hãy thêm nguyên liệu vào tủ đồ rồi thử lại.')
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Không thể tạo gợi ý. Vui lòng thử lại.')
+    } finally {
+      setGenerating(false)
+    }
+  }
+
+  async function toggleFavorite(recipe: SavedRecipe) {
+    setActionError('')
+    setBusyId(recipe.id)
+    try {
+      const updated = await recipeApi.toggleFavorite(recipe.id)
+      setSaved((items) => items.map((item) => item.id === updated.id ? updated : item))
+      setSelected((current) => current?.kind === 'saved' && current.recipe.id === updated.id ? { kind: 'saved', recipe: updated } : current)
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Không thể cập nhật món yêu thích.')
+    } finally { setBusyId(null) }
+  }
+
+  async function removeRecipe(recipe: SavedRecipe) {
+    if (!window.confirm(`Xóa công thức “${recipe.title}”?`)) return
+    setActionError('')
+    setBusyId(recipe.id)
+    try {
+      await recipeApi.remove(recipe.id)
+      setSaved((items) => items.filter((item) => item.id !== recipe.id))
+      setSelected(null)
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Không thể xóa công thức.')
+    } finally { setBusyId(null) }
+  }
 
   useEffect(() => {
     if (!selected) return
@@ -79,7 +143,7 @@ export function RecipesPage() {
 
   const recipes = useMemo(() => {
     const search = normalize(query)
-    return RECIPES.filter((recipe) => {
+    return catalog.filter((recipe) => {
       const matchesSearch = !search || normalize(recipe.name).includes(search) ||
         recipe.ingredients.some((ingredient) => normalize(ingredient).includes(search))
       if (!matchesSearch) return false
@@ -93,11 +157,16 @@ export function RecipesPage() {
       if (pantryLoading || pantryError) return 0
       return missingIngredients(a, pantryNames).length - missingIngredients(b, pantryNames).length
     })
-  }, [filter, pantryError, pantryLoading, pantryNames, query])
+  }, [catalog, filter, pantryError, pantryLoading, pantryNames, query])
 
-  const readyCount = pantryLoading || pantryError ? null : RECIPES.filter(
+  const readyCount = pantryLoading || pantryError ? null : catalog.filter(
     (recipe) => missingIngredients(recipe, pantryNames).length === 0,
   ).length
+
+  const visibleSaved = saved.filter((recipe) => {
+    const search = normalize(query)
+    return !search || normalize(recipe.title).includes(search) || recipe.ingredients.some((item) => normalize(item.name).includes(search))
+  })
 
   return (
     <AppPage>
@@ -114,11 +183,21 @@ export function RecipesPage() {
             <h2 id="recipes-pantry-title">Nấu từ tủ đồ của bạn</h2>
             <p>{pantryLoading ? 'Đang kiểm tra nguyên liệu…' : pantryError
               ? 'Chưa kết nối được với tủ đồ.'
-              : readyCount === 0 ? 'Chưa đủ nguyên liệu cho món mẫu nào.'
-                : `${readyCount} món mẫu có đủ nguyên liệu trong tủ.`}</p>
+              : readyCount === 0 ? 'Thêm nguyên liệu để nhận gợi ý phù hợp.'
+                : `${readyCount} món tham khảo có đủ nguyên liệu trong tủ.`}</p>
             <Link to="/pantry">Xem tủ đồ <span aria-hidden="true">→</span></Link>
+            <button className="recipes-generate" type="button" disabled={generating || pantryLoading || pantryError || ingredients.length === 0} onClick={generateRecipes}>
+              {generating ? 'Đang gợi ý món…' : 'Gợi ý món từ tủ đồ'}
+            </button>
           </div>
         </section>
+
+        {actionError && <p className="recipes-feedback" role="alert">{actionError}</p>}
+
+        <div className="recipes-tabs" role="group" aria-label="Loại công thức">
+          <button type="button" aria-pressed={tab === 'catalog'} onClick={() => setTab('catalog')}>Khám phá</button>
+          <button type="button" aria-pressed={tab === 'saved'} onClick={() => setTab('saved')}>Món đã lưu ({saved.length})</button>
+        </div>
 
         <div className="recipes-search">
           <label htmlFor="recipe-search">Tìm món hoặc nguyên liệu</label>
@@ -128,21 +207,21 @@ export function RecipesPage() {
           </div>
         </div>
 
-        <div className="recipes-filters" role="group" aria-label="Lọc công thức">
+        {tab === 'catalog' && <div className="recipes-filters" role="group" aria-label="Lọc công thức">
           {FILTERS.map((item) => (
             <button key={item.value} type="button" aria-pressed={filter === item.value}
               onClick={() => setFilter(item.value)} disabled={item.value === 'available' && (pantryLoading || pantryError)}>
               {item.label}
             </button>
           ))}
-        </div>
+        </div>}
 
         <section className="recipes-list" aria-labelledby="recipes-list-title">
           <div className="recipes-section-heading">
-            <div><span>KHÁM PHÁ</span><h2 id="recipes-list-title">Món cho hôm nay</h2></div>
-            <small>{recipes.length} món</small>
+            <div><span>{tab === 'catalog' ? 'KHÁM PHÁ' : 'TỦ CÔNG THỨC'}</span><h2 id="recipes-list-title">{tab === 'catalog' ? 'Món cho hôm nay' : 'Món của bạn'}</h2></div>
+            <small>{tab === 'catalog' ? recipes.length : visibleSaved.length} món</small>
           </div>
-          {recipes.length === 0 ? (
+          {tab === 'catalog' && (catalogLoading ? <p className="recipes-state" role="status">Đang tải công thức…</p> : catalogError ? <div className="recipes-empty"><h3>Không tải được công thức</h3><p>{catalogError}</p><button type="button" onClick={() => { setCatalogLoading(true); setCatalogError(''); recipeApi.catalog().then(setCatalog).catch((error: Error) => setCatalogError(error.message)).finally(() => setCatalogLoading(false)) }}>Thử lại</button></div> : recipes.length === 0 ? (
             <div className="recipes-empty">
               <RecipeIcon width={30} height={30} aria-hidden="true" />
               <h3>Chưa tìm thấy món phù hợp</h3>
@@ -152,7 +231,7 @@ export function RecipesPage() {
           ) : recipes.map((recipe) => {
             const missing = missingIngredients(recipe, pantryNames)
             return (
-              <button className="recipe-card" data-tone={recipe.tone} key={recipe.id} type="button" onClick={() => setSelected(recipe)}>
+              <button className="recipe-card" data-tone={recipe.tone} key={recipe.id} type="button" onClick={() => setSelected({ kind: 'catalog', recipe })}>
                 <span className="recipe-card-art" aria-hidden="true"><RecipeIcon width={36} height={36} /></span>
                 <span className="recipe-card-copy">
                   <span className="recipe-card-meta">{recipe.minutes} phút · {recipe.servings} khẩu phần</span>
@@ -163,23 +242,32 @@ export function RecipesPage() {
                 <span className="recipe-card-arrow" aria-hidden="true">→</span>
               </button>
             )
-          })}
-          <p className="recipes-disclaimer">Công thức minh họa để tham khảo; thời gian và nguyên liệu có thể thay đổi khi nấu.</p>
+          }))}
+          {tab === 'saved' && (savedLoading ? <p className="recipes-state" role="status">Đang tải món đã lưu…</p> : savedError ? <div className="recipes-empty"><h3>Không tải được món đã lưu</h3><p>{savedError}</p><button type="button" onClick={() => { setSavedLoading(true); setSavedError(''); recipeApi.listSaved().then(setSaved).catch((error: Error) => setSavedError(error.message)).finally(() => setSavedLoading(false)) }}>Thử lại</button></div> : visibleSaved.length === 0 ? <div className="recipes-empty"><RecipeIcon width={30} height={30} aria-hidden="true" /><h3>Chưa có món phù hợp</h3><p>{query ? 'Thử tìm tên món hoặc nguyên liệu khác.' : 'Dùng nút gợi ý để tạo món từ nguyên liệu trong tủ.'}</p></div> : visibleSaved.map((recipe) => (
+            <button className="recipe-card" key={recipe.id} type="button" onClick={() => setSelected({ kind: 'saved', recipe })}>
+              <span className="recipe-card-art" aria-hidden="true"><RecipeIcon width={36} height={36} /></span>
+              <span className="recipe-card-copy"><span className="recipe-card-meta">{(recipe.prepMinutes ?? 0) + (recipe.cookMinutes ?? 0)} phút · {recipe.servings} khẩu phần</span><strong>{recipe.title}</strong><span>{recipe.description}</span><span className="recipe-match">{recipe.isFavorite ? '♥ Yêu thích' : 'Đã lưu'}</span></span>
+              <span className="recipe-card-arrow" aria-hidden="true">→</span>
+            </button>
+          )))}
+          {tab === 'catalog' && !catalogLoading && !catalogError && <p className="recipes-disclaimer">Công thức tham khảo; thời gian và nguyên liệu có thể thay đổi khi nấu.</p>}
         </section>
       </div>
 
       {selected && <div className="recipe-detail-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null) }}>
         <section ref={detailRef} className="recipe-detail" role="dialog" aria-modal="true" aria-labelledby="recipe-detail-title">
-          <div className="recipe-detail-top"><button ref={closeRef} type="button" onClick={() => setSelected(null)} aria-label="Đóng chi tiết món"><ArrowLeftIcon width={22} height={22}/></button><span>CÔNG THỨC THAM KHẢO</span><button type="button" onClick={() => setSelected(null)} aria-label="Đóng"><CloseIcon width={20} height={20}/></button></div>
-          <div className="recipe-detail-hero" data-tone={selected.tone}><RecipeIcon width={64} height={64} aria-hidden="true" /></div>
+          <div className="recipe-detail-top"><button ref={closeRef} type="button" onClick={() => setSelected(null)} aria-label="Đóng chi tiết món"><ArrowLeftIcon width={22} height={22}/></button><span>{selected.kind === 'catalog' ? 'CÔNG THỨC THAM KHẢO' : 'MÓN CỦA BẠN'}</span><button type="button" onClick={() => setSelected(null)} aria-label="Đóng"><CloseIcon width={20} height={20}/></button></div>
+          <div className="recipe-detail-hero" data-tone={selected.kind === 'catalog' ? selected.recipe.tone : 'sage'}><RecipeIcon width={64} height={64} aria-hidden="true" /></div>
           <div className="recipe-detail-body">
-            <h2 id="recipe-detail-title">{selected.name}</h2>
-            <p>{selected.description}</p>
-            <div className="recipe-detail-stats"><span>{selected.minutes} phút</span><span>{selected.servings} khẩu phần</span></div>
+            <h2 id="recipe-detail-title">{selected.kind === 'catalog' ? selected.recipe.name : selected.recipe.title}</h2>
+            <p>{selected.recipe.description}</p>
+            <div className="recipe-detail-stats"><span>{selected.kind === 'catalog' ? selected.recipe.minutes : (selected.recipe.prepMinutes ?? 0) + (selected.recipe.cookMinutes ?? 0)} phút</span><span>{selected.recipe.servings} khẩu phần</span></div>
             <h3>Nguyên liệu</h3>
-            <ul className="recipe-ingredients">{selected.ingredients.map((ingredient) => <li key={ingredient}><span>{ingredient}</span>{!pantryLoading && !pantryError && <small>{pantryNames.has(normalize(ingredient)) ? 'Có trong tủ' : 'Cần chuẩn bị'}</small>}</li>)}</ul>
+            <ul className="recipe-ingredients">{selected.kind === 'catalog' ? selected.recipe.ingredients.map((ingredient) => <li key={ingredient}><span>{ingredient}</span>{!pantryLoading && !pantryError && <small>{pantryNames.has(normalize(ingredient)) ? 'Có trong tủ' : 'Cần chuẩn bị'}</small>}</li>) : selected.recipe.ingredients.map((ingredient) => <li key={ingredient.id}><span>{[ingredient.quantity, ingredient.unit, ingredient.name].filter((part) => part != null && part !== '').join(' ')}</span><small>{ingredient.isAvailable ? 'Có trong tủ' : 'Cần chuẩn bị'}</small></li>)}</ul>
             <h3>Cách làm</h3>
-            <ol className="recipe-steps">{selected.steps.map((step) => <li key={step}>{step}</li>)}</ol>
+            <ol className="recipe-steps">{selected.kind === 'catalog' ? selected.recipe.steps.map((step) => <li key={step}>{step}</li>) : [...selected.recipe.steps].sort((a, b) => a.stepNumber - b.stepNumber).map((step) => <li key={step.id}>{step.instruction}</li>)}</ol>
+            {actionError && <p className="recipes-feedback" role="alert">{actionError}</p>}
+            {selected.kind === 'saved' && <div className="recipe-detail-actions"><button type="button" disabled={busyId === selected.recipe.id} onClick={() => toggleFavorite(selected.recipe)}>{selected.recipe.isFavorite ? '♥ Đã yêu thích' : '♡ Yêu thích'}</button><button type="button" disabled={busyId === selected.recipe.id} onClick={() => removeRecipe(selected.recipe)}>Xóa công thức</button></div>}
             <Link className="recipe-detail-pantry" to="/pantry" onClick={() => setSelected(null)}>Kiểm tra tủ đồ <span aria-hidden="true">→</span></Link>
           </div>
         </section>
