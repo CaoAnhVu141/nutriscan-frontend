@@ -1,0 +1,28 @@
+import { ApiError, apiRequest } from '@/shared/api/httpClient'
+import type { ApiResponse } from '@/features/auth/types/auth'
+import type { CatalogRecipe, RecipeSuggestion, SavedRecipe } from '../types/recipe'
+
+function unwrap<T>(response: ApiResponse<T>): T {
+  if (response.data == null) throw new ApiError('Máy chủ trả về dữ liệu rỗng. Vui lòng thử lại.')
+  return response.data
+}
+
+async function listSaved(): Promise<SavedRecipe[]> {
+  const all: SavedRecipe[] = []
+  const limit = 100
+  for (let offset = 0; ; offset += limit) {
+    const page = unwrap(await apiRequest<ApiResponse<SavedRecipe[]>>(`/recipes?offset=${offset}&limit=${limit}`))
+    all.push(...page)
+    if (page.length < limit) return all
+  }
+}
+
+export const recipeApi = {
+  catalog: async () => unwrap(await apiRequest<ApiResponse<CatalogRecipe[]>>('/recipes/catalog', { auth: false })),
+  listSaved,
+  generate: async (servings = 2) => unwrap(await apiRequest<ApiResponse<RecipeSuggestion[]>>('/recipes/generate', {
+    method: 'POST', body: { servings, recipeCount: 3, extraIngredients: [] },
+  })),
+  toggleFavorite: async (id: number) => unwrap(await apiRequest<ApiResponse<SavedRecipe>>(`/recipes/${id}/favorite`, { method: 'PATCH' })),
+  remove: async (id: number) => { await apiRequest<ApiResponse<null>>(`/recipes/${id}`, { method: 'DELETE' }) },
+}
