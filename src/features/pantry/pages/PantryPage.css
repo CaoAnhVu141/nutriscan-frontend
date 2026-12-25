@@ -136,6 +136,12 @@
   box-shadow: 0 2px 6px rgba(21, 43, 33, 0.08);
 }
 
+.pantry-alerts {
+  display: grid;
+  gap: 9px;
+  margin-bottom: 16px;
+}
+
 .pantry-warning {
   display: flex;
   align-items: center;
@@ -147,14 +153,32 @@
   color: #8c5a0d;
   padding: 13px 14px;
   border-radius: 14px;
-  margin-bottom: 16px;
+  min-height: 68px;
+  cursor: pointer;
+  font: inherit;
+  transition: transform var(--motion-fast), box-shadow var(--motion-fast);
 }
 
-.pantry-warning > span:first-child {
-  font-size: 22px;
+.pantry-warning:hover {
+  transform: translateY(-1px);
 }
 
-.pantry-warning > div {
+.pantry-warning:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.pantry-warning[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.pantry-warning[data-status='expired'] {
+  border-color: #efc4bc;
+  background: #fff0ec;
+  color: #9b382c;
+}
+
+.pantry-warning > span {
   flex: 1;
 }
 
@@ -245,6 +269,11 @@
 .pantry-item-info small.expiring {
   color: #b45309;
   font-weight: 600;
+}
+
+.pantry-item-info small.expired {
+  color: #a33b30;
+  font-weight: 700;
 }
 
 /* Nhãn nhỏ phía trên, rồi số, rồi đơn vị — để con số không mơ hồ. */
