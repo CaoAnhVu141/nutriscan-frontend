@@ -11,3 +11,76 @@
 @media (min-width:431px){.recipe-detail-backdrop{align-items:center}.recipe-detail{border-radius:24px;max-height:85dvh}}
 @media (prefers-reduced-motion:reduce){.recipe-card,.recipes-filters button{transition:none}.recipe-card:hover,.recipe-card:active,.recipes-filters button:active{transform:none}}
 .recipes-pantry-card>div:last-child{min-width:0;flex:1}.recipes-generate{display:block;min-height:42px;margin-top:14px;padding:0 15px;border:1px solid rgba(255,255,255,.7);border-radius:12px;background:#fff;color:var(--color-primary-dark);font:inherit;font-size:.84rem;font-weight:800;cursor:pointer}.recipes-generate:disabled{opacity:.6;cursor:not-allowed}.recipes-feedback{margin:0 0 16px;padding:12px 14px;border-radius:12px;background:#fff1ec;color:#8a3d25;font-size:.84rem;line-height:1.5}.recipes-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:20px;padding:4px;border-radius:15px;background:var(--color-primary-soft)}.recipes-tabs button{min-height:42px;border:0;border-radius:11px;background:transparent;color:var(--color-primary-dark);font:inherit;font-size:.84rem;font-weight:800;cursor:pointer}.recipes-tabs button[aria-pressed=true]{background:#fff;box-shadow:var(--shadow-control)}.recipes-state{padding:22px 4px;color:var(--color-text-muted);font-size:.88rem}.recipe-detail-actions{display:flex;gap:10px;margin-top:24px}.recipe-detail-actions button{flex:1;min-height:44px;padding:8px;border:1px solid var(--color-border);border-radius:12px;background:#fff;color:var(--color-primary-dark);font:inherit;font-size:.82rem;font-weight:800;cursor:pointer}.recipe-detail-actions button:last-child{color:#a54235}.recipe-detail-actions button:disabled{opacity:.5;cursor:not-allowed}.recipes-generate:focus-visible,.recipes-tabs button:focus-visible,.recipe-detail-actions button:focus-visible{outline:3px solid var(--color-focus-ring);outline-offset:2px}
+
+.recipes-generated-status {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-success-border);
+  border-radius: 14px;
+  color: var(--color-primary-dark);
+  background: var(--color-primary-soft);
+  font-size: .83rem;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.recipes-generated-status span {
+  display: block;
+  margin-top: 3px;
+  font-weight: 600;
+}
+
+.recipe-match {
+  max-width: 100%;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.recipe-match[data-status='missing'],
+.recipe-detail-body > .recipe-detail-availability[data-status='missing'] {
+  color: var(--color-error-dark);
+  background: var(--color-error-soft);
+}
+
+.recipe-match[data-status='unknown'],
+.recipe-detail-body > .recipe-detail-availability[data-status='unknown'] {
+  color: var(--color-text-muted);
+  background: var(--color-surface-muted);
+}
+
+.recipe-detail-body > .recipe-detail-availability {
+  margin: 0 0 16px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  color: var(--color-primary-dark);
+  background: var(--color-primary-soft);
+  font-size: .86rem;
+  font-weight: 800;
+}
+
+.recipe-ingredients li {
+  align-items: flex-start;
+}
+
+.recipe-ingredients li > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.recipe-ingredients small {
+  flex: 0 1 45%;
+  min-width: 0;
+  text-align: right;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.recipe-ingredients small[data-status='missing'],
+.recipe-ingredients small[data-status='insufficient'] {
+  color: var(--color-error-dark);
+}
+
+.recipe-ingredients small[data-status='unknown'] {
+  color: var(--color-text-muted);
+}

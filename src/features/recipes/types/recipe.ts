@@ -28,6 +28,18 @@ export interface RecipeSuggestion {
   recipe: SavedRecipe
   matchScore: number
   missingIngredients: string[]
+  unknownIngredients?: string[]
+  ingredientAvailability?: IngredientAvailability[]
+  canCook?: boolean
   dislikedUsed: string[]
   nutritionCoverage: number
+}
+
+export interface IngredientAvailability {
+  name: string
+  status: 'enough' | 'insufficient' | 'missing' | 'unknown'
+  requiredQuantity: string | number | null
+  availableQuantity: string | number | null
+  missingQuantity: string | number | null
+  unit: string | null
 }
