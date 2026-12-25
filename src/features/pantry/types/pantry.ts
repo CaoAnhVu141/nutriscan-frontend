@@ -24,6 +24,17 @@ export interface Ingredient extends PantryRecord {
   category: IngredientCategory
 }
 
+export interface PantrySummary {
+  totalIngredients: number
+  expiredCount: number
+  expiringSoonCount: number
+  freshCount: number
+  expiringInDays: number
+  countByCategory: Partial<Record<IngredientCategory, number>>
+  totalKitchenTools: number
+  pendingShoppingItems: number
+}
+
 export interface KitchenTool extends PantryRecord {
   toolType: KitchenToolType
 }

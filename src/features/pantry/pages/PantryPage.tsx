@@ -7,6 +7,7 @@ import { ConfirmDialog } from '@/shared/components/ConfirmDialog'
 import {
   ingredientApi,
   kitchenToolApi,
+  pantrySummaryApi,
   shoppingItemApi,
 } from '../api/pantryApi'
 import type {
@@ -15,6 +16,7 @@ import type {
   ShoppingItem,
   IngredientCategory,
   KitchenToolType,
+  PantrySummary,
 } from '../types/pantry'
 import {
   AlertIcon,
@@ -25,11 +27,13 @@ import {
   ToolIcon,
   TrashIcon,
 } from '../components/PantryIcons'
-import { ChevronRightIcon, PlusIcon } from '@/shared/components/Icons'
+import { PlusIcon } from '@/shared/components/Icons'
 import './PantryPage.css'
 
 type Tab = 'ingredients' | 'tools' | 'shopping'
 type Item = Ingredient | KitchenTool | ShoppingItem
+type ExpiryFilter = 'all' | 'expired' | 'expiring_soon'
+const EXPIRING_DAYS = 3
 
 const categories = INGREDIENT_CATEGORIES
 
@@ -71,16 +75,22 @@ function daysUntil(date: string) {
     today.getMonth(),
     today.getDate(),
   )
-  return Math.round(
-    (Date.parse(date) - current) / 86400000,
-  )
+  const [year, month, day] = date.slice(0, 10).split('-').map(Number)
+  return Math.round((Date.UTC(year, month - 1, day) - current) / 86400000)
 }
 
 function expiryLabel(date: string) {
   const days = daysUntil(date)
-  if (days < 0) return 'Đã hết hạn'
+  if (days < 0) return `Đã hết hạn ${Math.abs(days)} ngày`
   if (days === 0) return 'Hết hạn hôm nay'
-  return `Còn ${days} ngày`
+  return days <= EXPIRING_DAYS ? `Sắp hết hạn · còn ${days} ngày` : `Còn ${days} ngày`
+}
+
+function freshness(date: string): ExpiryFilter {
+  const days = daysUntil(date)
+  if (days < 0) return 'expired'
+  if (days <= EXPIRING_DAYS) return 'expiring_soon'
+  return 'all'
 }
 
 function errorMessage(error: unknown) {
@@ -94,6 +104,7 @@ export function PantryPage() {
   const [ingredients, setIngredients] = useState<Ingredient[]>([])
   const [tools, setTools] = useState<KitchenTool[]>([])
   const [shopping, setShopping] = useState<ShoppingItem[]>([])
+  const [summary, setSummary] = useState<PantrySummary | null>(null)
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -108,7 +119,7 @@ export function PantryPage() {
     useState<IngredientCategory>('vegetable')
   const [toolType, setToolType] =
     useState<KitchenToolType>('cooking')
-  const [expiryOnly, setExpiryOnly] = useState(false)
+  const [expiryFilter, setExpiryFilter] = useState<ExpiryFilter>('all')
   const [reload, setReload] = useState(0)
   const [confirming, setConfirming] = useState<Item | null>(null)
 
@@ -121,12 +132,14 @@ export function PantryPage() {
       ingredientApi.list(),
       kitchenToolApi.list(),
       shoppingItemApi.list(),
+      pantrySummaryApi.get().catch(() => null),
     ])
-      .then(([ingredientData, toolData, shoppingData]) => {
+      .then(([ingredientData, toolData, shoppingData, summaryData]) => {
         if (!active) return
         setIngredients(ingredientData)
         setTools(toolData)
         setShopping(shoppingData)
+        setSummary(summaryData)
         setError('')
       })
       .catch((err: unknown) => {
@@ -141,9 +154,13 @@ export function PantryPage() {
     }
   }, [reload])
 
-  const expiring = ingredients.filter(
-    item => daysUntil(item.expiryDate) <= 3,
-  )
+  const expiredCount = summary?.expiredCount ?? ingredients.filter(item => freshness(item.expiryDate) === 'expired').length
+  const expiringSoonCount = summary?.expiringSoonCount ?? ingredients.filter(item => freshness(item.expiryDate) === 'expiring_soon').length
+
+  function refreshSummary() {
+    setSummary(null)
+    void pantrySummaryApi.get().then(setSummary).catch(() => {})
+  }
 
   const items: Item[] =
     tab === 'ingredients'
@@ -158,16 +175,16 @@ export function PantryPage() {
       .includes(search.trim().toLocaleLowerCase('vi'))
 
     return matches && (
-      !expiryOnly ||
+      expiryFilter === 'all' ||
       tab !== 'ingredients' ||
-      ('expiryDate' in item && daysUntil(item.expiryDate) <= 3)
+      ('expiryDate' in item && freshness(item.expiryDate) === expiryFilter)
     )
   })
 
   function changeTab(next: Tab) {
     setTab(next)
     setSearch('')
-    setExpiryOnly(false)
+    setExpiryFilter('all')
     setFormOpen(false)
   }
 
@@ -209,6 +226,7 @@ export function PantryPage() {
             ? previous.map(item => item.id === result.id ? result : item)
             : [...previous, result],
         )
+        refreshSummary()
       } else if (tab === 'tools') {
         const payload = { name: name.trim(), toolType }
 
@@ -259,6 +277,7 @@ export function PantryPage() {
       if ('expiryDate' in item) {
         await ingredientApi.remove(item.id)
         setIngredients(previous => previous.filter(x => x.id !== item.id))
+        refreshSummary()
       } else if ('toolType' in item) {
         await kitchenToolApi.remove(item.id)
         setTools(previous => previous.filter(x => x.id !== item.id))
@@ -341,21 +360,25 @@ export function PantryPage() {
           ))}
         </div>
 
-        {tab === 'ingredients' && expiring.length > 0 && (
-          <button
-            className="pantry-warning"
-            type="button"
-            onClick={() => setExpiryOnly(previous => !previous)}
-          >
-            <AlertIcon className="pantry-warning-icon" width={20} height={20} />
-            <div>
-              <strong>{expiring.length} nguyên liệu cần chú ý</strong>
-              <small>
-                {expiryOnly ? 'Xem tất cả nguyên liệu' : 'Xem nguyên liệu sắp hoặc đã hết hạn'}
-              </small>
-            </div>
-            <ChevronRightIcon className="icon" width={18} height={18} aria-hidden="true" />
-          </button>
+        {tab === 'ingredients' && !loading && (expiredCount > 0 || expiringSoonCount > 0) && (
+          <div className="pantry-alerts" role="group" aria-label="Lọc nguyên liệu theo hạn dùng">
+            {expiredCount > 0 && <button
+              className="pantry-warning" data-status="expired" type="button"
+              aria-pressed={expiryFilter === 'expired'}
+              onClick={() => setExpiryFilter(previous => previous === 'expired' ? 'all' : 'expired')}
+            >
+              <AlertIcon className="pantry-warning-icon" width={20} height={20} aria-hidden="true" />
+              <span><strong>{expiredCount} nguyên liệu đã hết hạn</strong><small>{expiryFilter === 'expired' ? 'Đang xem · chạm để bỏ lọc' : 'Chạm để xem và xử lý'}</small></span>
+            </button>}
+            {expiringSoonCount > 0 && <button
+              className="pantry-warning" data-status="expiring" type="button"
+              aria-pressed={expiryFilter === 'expiring_soon'}
+              onClick={() => setExpiryFilter(previous => previous === 'expiring_soon' ? 'all' : 'expiring_soon')}
+            >
+              <AlertIcon className="pantry-warning-icon" width={20} height={20} aria-hidden="true" />
+              <span><strong>{expiringSoonCount} nguyên liệu sắp hết hạn</strong><small>{expiryFilter === 'expiring_soon' ? 'Đang xem · chạm để bỏ lọc' : `Trong ${EXPIRING_DAYS} ngày tới · chạm để xem`}</small></span>
+            </button>}
+          </div>
         )}
 
         {error && !formOpen && (
@@ -377,19 +400,19 @@ export function PantryPage() {
             {visibleItems.length === 0 && !error && (
               <div className="pantry-empty">
                 <BoxIcon className="pantry-empty-icon" width={34} height={34} />
-                <h3>{search || expiryOnly ? 'Không tìm thấy kết quả' : 'Chưa có dữ liệu'}</h3>
+                <h3>{search || expiryFilter !== 'all' ? 'Không tìm thấy kết quả' : 'Chưa có dữ liệu'}</h3>
                 <p>
-                  {search || expiryOnly
+                  {search || expiryFilter !== 'all'
                     ? 'Thử từ khoá khác hoặc bỏ bộ lọc.'
                     : 'Thêm và quản lý đồ dùng trong căn bếp của bạn.'}
                 </p>
-                {search || expiryOnly ? (
+                {search || expiryFilter !== 'all' ? (
                   <button
                     type="button"
                     className="pantry-empty-action"
                     onClick={() => {
                       setSearch('')
-                      setExpiryOnly(false)
+                      setExpiryFilter('all')
                     }}
                   >
                     Xoá bộ lọc
@@ -442,7 +465,7 @@ export function PantryPage() {
                     {item.name}
                   </h3>
                   {'expiryDate' in item && (
-                    <small className={daysUntil(item.expiryDate) <= 3 ? 'expiring' : ''}>
+                    <small className={freshness(item.expiryDate) === 'expired' ? 'expired' : freshness(item.expiryDate) === 'expiring_soon' ? 'expiring' : ''}>
                       {expiryLabel(item.expiryDate)} · {categories[item.category]}
                     </small>
                   )}

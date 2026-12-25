@@ -3,6 +3,7 @@ import type { ApiResponse } from '@/features/auth/types/auth'
 import type {
   Ingredient,
   IngredientPayload,
+  PantrySummary,
   KitchenTool,
   KitchenToolPayload,
   ShoppingItem,
@@ -66,6 +67,10 @@ export const ingredientApi =
   createResource<Ingredient, IngredientPayload>(
     '/pantry/ingredients',
   )
+
+export const pantrySummaryApi = {
+  get: async () => unwrap(await apiRequest<ApiResponse<PantrySummary>>('/pantry/summary')),
+}
 
 export const kitchenToolApi =
   createResource<KitchenTool, KitchenToolPayload>(
