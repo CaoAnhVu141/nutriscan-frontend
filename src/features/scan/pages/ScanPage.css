@@ -257,6 +257,29 @@
   line-height: 1.45;
 }
 
+.scan-duplicate {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--color-primary);
+  border-radius: 12px;
+  background: var(--color-primary-soft);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.scan-duplicate-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  font: inherit;
+}
+
 .scan-error {
   margin-top: 16px;
   padding: 12px;

@@ -9,7 +9,9 @@ export async function scanImage(image: File) {
   if (!response.data) throw new Error('Không có kết quả quét.')
   return response.data
 }
-export async function saveIngredients(ingredients: IngredientPayload[]) {
+export type ScannedIngredientSave = IngredientPayload & { mergeIntoId?: number }
+
+export async function saveIngredients(ingredients: ScannedIngredientSave[]) {
   const response = await apiRequest<ApiResponse<Ingredient[]>>('/pantry/ingredients/bulk', { method: 'POST', body: { ingredients } })
   if (!response.data) throw new Error('Không có kết quả lưu.')
   return response.data
