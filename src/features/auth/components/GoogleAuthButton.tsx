@@ -24,11 +24,10 @@ export default function GoogleAuthButton({
     return (
       <div className="google-auth">
         <button className="google-auth-placeholder" type="button" disabled aria-describedby="google-auth-hint">
-          <span className="google-auth-mark" aria-hidden="true">G</span>
+          <img className="google-auth-mark" src="/google-g.png" alt="" aria-hidden="true" width="20" height="20" />
           <span>{mode === 'register' ? 'Đăng ký với Google' : 'Tiếp tục với Google'}</span>
-          <span className="google-auth-badge">Sắp ra mắt</span>
+          <span className="google-auth-badge">Chuẩn bị done</span>
         </button>
-        <p id="google-auth-hint" className="google-auth-hint">Tính năng đăng nhập Google đang được hoàn thiện.</p>
       </div>
     )
   }
