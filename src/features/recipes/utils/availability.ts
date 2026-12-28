@@ -1,4 +1,9 @@
-import type { IngredientAvailability, RecipeSuggestion } from '../types/recipe'
+import type { IngredientAvailability } from '../types/recipe'
+
+type AvailabilitySummary = {
+  ingredientAvailability?: IngredientAvailability[]
+  canCook?: boolean
+}
 
 export function formatQuantity(value: string | number | null) {
   if (value == null) return ''
@@ -32,7 +37,7 @@ export function ingredientAvailabilityLabel(item: IngredientAvailability) {
   }
 }
 
-export function suggestionLabel(suggestion: RecipeSuggestion) {
+export function suggestionLabel(suggestion: AvailabilitySummary) {
   if (suggestion.canCook) return 'Đủ lượng để nấu'
   const availability = suggestion.ingredientAvailability ?? []
   if (!availability.length) return 'Chưa có dữ liệu số lượng'
@@ -49,7 +54,7 @@ export function suggestionLabel(suggestion: RecipeSuggestion) {
   return 'Cần kiểm tra số lượng'
 }
 
-export function suggestionTone(suggestion: RecipeSuggestion) {
+export function suggestionTone(suggestion: AvailabilitySummary) {
   if (suggestion.canCook) return 'enough'
   return suggestion.ingredientAvailability?.some(
     item => item.status === 'missing' || item.status === 'insufficient',

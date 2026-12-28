@@ -21,3 +21,4 @@ Các lệnh kiểm tra:
 - `src/index.css`: màu sắc, typography, focus và motion token toàn ứng dụng.
 
 Khi thêm tính năng, đặt API, types, component và page trong thư mục feature tương ứng. Dùng token CSS hiện có và giữ tên có thể truy cập bằng bàn phím/đọc màn hình cho mọi điều khiển tương tác.
+

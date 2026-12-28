@@ -20,6 +20,8 @@ export interface SavedRecipe {
   prepMinutes: number | null
   cookMinutes: number | null
   isFavorite: boolean
+  ingredientAvailability?: IngredientAvailability[]
+  canCook?: boolean
   ingredients: { id: number; name: string; quantity: string | number | null; unit: string | null; isAvailable: boolean; note: string | null }[]
   steps: { id: number; stepNumber: number; instruction: string; durationMinutes: number | null }[]
 }

@@ -1,5 +1,6 @@
 ﻿import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { useLocation } from 'react-router-dom'
 import { AppPage } from '@/shared/components/AppPage'
 import { usePageTitle } from '@/shared/hooks/usePageTitle'
 import { INGREDIENT_CATEGORIES } from '@/features/pantry/constants/ingredientCategories'
@@ -100,7 +101,8 @@ function errorMessage(error: unknown) {
 }
 
 export function PantryPage() {
-  const [tab, setTab] = useState<Tab>('ingredients')
+  const location = useLocation()
+  const [tab, setTab] = useState<Tab>(() => new URLSearchParams(location.search).get('tab') === 'shopping' ? 'shopping' : 'ingredients')
   const [ingredients, setIngredients] = useState<Ingredient[]>([])
   const [tools, setTools] = useState<KitchenTool[]>([])
   const [shopping, setShopping] = useState<ShoppingItem[]>([])

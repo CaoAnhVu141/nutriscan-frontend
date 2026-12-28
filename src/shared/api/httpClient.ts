@@ -69,14 +69,16 @@ export interface RequestOptions {
   body?: unknown
   /** false cho các endpoint công khai như /auth/login, /auth/register */
   auth?: boolean
+  timeoutMs?: number
 }
 
 async function rawRequest(
   path: string,
-  { method = 'GET', body, auth = true }: RequestOptions,
+  { method = 'GET', body, auth = true, timeoutMs }: RequestOptions,
 ): Promise<Response> {
   const controller = new AbortController()
-  const timeoutId = window.setTimeout(() => controller.abort(), body instanceof FormData ? Math.max(requestTimeout, 90000) : requestTimeout)
+  const timeout = Math.max(requestTimeout, timeoutMs ?? 0, body instanceof FormData ? 90_000 : 0)
+  const timeoutId = window.setTimeout(() => controller.abort(), timeout)
 
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (body !== undefined && !(body instanceof FormData)) headers['Content-Type'] = 'application/json'
