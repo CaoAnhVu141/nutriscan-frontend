@@ -1,7 +1,7 @@
 /* NutriScan - Profile Page */
 
 .profile-page {
-  min-height: 100dvh;
+  min-height: 100svh;
   padding: max(20px, env(safe-area-inset-top)) 16px
     max(28px, env(safe-area-inset-bottom));
   background: var(--color-surface-muted);
@@ -415,7 +415,7 @@ button.chip:active {
 
 @media (min-width: 431px) {
   .profile-page {
-    min-height: calc(100dvh - 48px);
+    min-height: calc(100svh - 48px);
     padding-inline: 20px;
   }
 }

@@ -1,7 +1,7 @@
 /* NutriScan - Nutrition Page */
 
 .nutrition-page {
-  min-height: 100dvh;
+  min-height: 100svh;
   padding: calc(16px + env(safe-area-inset-top)) 16px
     calc(84px + env(safe-area-inset-bottom));
   background: var(--color-surface-muted);
@@ -501,6 +501,6 @@
 
 @media (min-width: 431px) {
   .nutrition-page {
-    min-height: calc(100dvh - 48px);
+    min-height: calc(100svh - 48px);
   }
 }

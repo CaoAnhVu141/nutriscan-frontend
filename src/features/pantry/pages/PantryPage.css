@@ -4,7 +4,7 @@
   --pantry-muted: var(--color-text-muted);
   --pantry-border: var(--color-border);
   width: 100%;
-  min-height: 100dvh;
+  min-height: 100svh;
   box-sizing: border-box;
   background: var(--color-surface-muted);
   color: var(--color-text);

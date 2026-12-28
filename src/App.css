@@ -1,12 +1,12 @@
 .app-shell {
   width: min(100%, var(--phone-max-width));
-  min-height: 100dvh;
+  min-height: 100svh;
   margin-inline: auto;
   background: var(--color-surface);
 }
 
 .register-page {
-  min-height: 100dvh;
+  min-height: 100svh;
   padding: max(24px, env(safe-area-inset-top)) 20px
     max(28px, env(safe-area-inset-bottom));
   overflow-x: hidden;
@@ -426,14 +426,14 @@ a:focus-visible,
   }
 
   .app-shell {
-    min-height: calc(100dvh - 48px);
+    min-height: calc(100svh - 48px);
     border: 1px solid var(--color-border);
     box-shadow: var(--shadow-phone);
     overflow: hidden;
   }
 
   .register-page {
-    min-height: calc(100dvh - 48px);
+    min-height: calc(100svh - 48px);
     padding-inline: 24px;
   }
 }

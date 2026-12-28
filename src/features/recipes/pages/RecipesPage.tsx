@@ -10,6 +10,7 @@ import { RecipeShoppingList } from '../components/RecipeShoppingList'
 import { RecipeMealLog } from '../components/RecipeMealLog'
 import { RecipeCookPanel } from '../components/RecipeCookPanel'
 import { RecipeServingsControl } from '../components/RecipeServingsControl'
+import { RecipeIngredientPicker } from '../components/RecipeIngredientPicker'
 import type { CatalogRecipe, RecipeCategory, RecipeSuggestion, SavedRecipe } from '../types/recipe'
 import {
   formatQuantity,
@@ -46,6 +47,7 @@ export function RecipesPage() {
   const [saved, setSaved] = useState<SavedRecipe[]>([])
   const [generatedSuggestions, setGeneratedSuggestions] = useState<RecipeSuggestion[]>([])
   const [selectedPantryNames, setSelectedPantryNames] = useState<string[]>([])
+  const [pickerOpen, setPickerOpen] = useState(false)
   const [catalogLoading, setCatalogLoading] = useState(true)
   const [catalogError, setCatalogError] = useState('')
   const [savedLoading, setSavedLoading] = useState(true)
@@ -111,6 +113,7 @@ export function RecipesPage() {
         const newIds = new Set(suggestions.map((item) => item.recipe.id))
         return [...suggestions, ...current.filter((item) => !newIds.has(item.recipe.id))]
       })
+      setPickerOpen(false)
       setTab('saved')
     } catch (error) {
       setActionError(error instanceof Error ? error.message : 'Không thể tạo gợi ý. Vui lòng thử lại.')
@@ -304,39 +307,24 @@ export function RecipesPage() {
         </header>
 
         <section className="recipes-pantry-card" aria-labelledby="recipes-pantry-title">
-          <span className="recipes-pantry-icon"><PantryIcon width={26} height={26} aria-hidden="true" /></span>
-          <div>
-            <h2 id="recipes-pantry-title">Nấu từ tủ đồ của bạn</h2>
-            <p>{pantryLoading ? 'Đang kiểm tra nguyên liệu…' : pantryError
-              ? 'Chưa kết nối được với tủ đồ.'
-              : pantryNames.size === 0 ? 'Thêm nguyên liệu còn hạn để nhận gợi ý phù hợp.'
-                : 'Chọn nguyên liệu muốn dùng; món gợi ý sẽ tính đúng số lượng của các lô đã chọn.'}</p>
-            <Link to="/pantry">Xem tủ đồ <span aria-hidden="true">→</span></Link>
-            {!pantryLoading && !pantryError && pantryGroups.length > 0 && (
-              <div className="recipes-pantry-picker">
-                <div className="recipes-pantry-picker-heading">
-                  <strong>Nguyên liệu muốn dùng ({selectedGroupCount}/{pantryGroups.length})</strong>
-                  <button type="button" disabled={generating} onClick={() => setSelectedPantryNames(selectedGroupCount === pantryGroups.length ? [] : pantryGroups.map((group) => group.key))}>
-                    {selectedGroupCount === pantryGroups.length ? 'Bỏ chọn' : 'Chọn tất cả'}
-                  </button>
-                </div>
-                <div className="recipes-pantry-options" role="group" aria-label="Chọn nguyên liệu trong tủ">
-                  {pantryGroups.map((group) => (
-                    <label key={group.key}>
-                      <input type="checkbox" checked={selectedPantryNames.includes(group.key)} disabled={generating} onChange={(event) => setSelectedPantryNames((current) => event.target.checked ? [...current, group.key] : current.filter((name) => name !== group.key))} />
-                      <span><strong>{group.name}</strong><small>{[...group.amounts].map(([unit, amount]) => `${amount.toLocaleString('vi-VN')} ${unit}`).join(' · ')}{group.ids.length > 1 ? ` · ${group.ids.length} lô` : ''}</small></span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-            )}
-            <button className="recipes-generate" type="button" disabled={generating || pantryLoading || pantryError || selectedPantryIds.length === 0} onClick={generateRecipes}>
-              {generating ? 'Đang gợi ý món…' : `Gợi ý với ${selectedGroupCount} nguyên liệu`}
-            </button>
+          <div className="recipes-pantry-top">
+            <span className="recipes-pantry-icon"><PantryIcon width={26} height={26} aria-hidden="true" /></span>
+            <div>
+              <h2 id="recipes-pantry-title">Nấu từ tủ đồ của bạn</h2>
+              <p>{pantryLoading ? 'Đang kiểm tra nguyên liệu…' : pantryError
+                ? 'Chưa kết nối được với tủ đồ.'
+                : pantryNames.size === 0 ? 'Thêm nguyên liệu còn hạn để nhận gợi ý phù hợp.'
+                  : 'Chọn nguyên liệu bạn muốn dùng, AI sẽ gợi ý món phù hợp.'}</p>
+            </div>
           </div>
+          <button className="recipes-generate" type="button" disabled={pantryLoading || pantryError || pantryGroups.length === 0} onClick={() => { setActionError(''); setPickerOpen(true) }}>
+            {selectedGroupCount > 0 ? `Gợi ý với ${selectedGroupCount} nguyên liệu` : 'Chọn nguyên liệu để gợi ý'}
+            <span aria-hidden="true">→</span>
+          </button>
+          <Link to="/pantry" className="recipes-pantry-link">Xem tủ đồ <span aria-hidden="true">→</span></Link>
         </section>
 
-        {actionError && <p className="recipes-feedback" role="alert">{actionError}</p>}
+        {actionError && !pickerOpen && <p className="recipes-feedback" role="alert">{actionError}</p>}
         {tab === 'saved' && generatedSuggestions.length > 0 && (
           <p className="recipes-generated-status" role="status" aria-atomic="true">
             Trong phiên này có {generatedSuggestions.length} món được gợi ý · {generatedSuggestions.filter((item) => item.recipe.canCook).length} món đủ lượng để nấu.
@@ -405,6 +393,16 @@ export function RecipesPage() {
           {tab === 'catalog' && !catalogLoading && !catalogError && <p className="recipes-disclaimer">Công thức tham khảo; thời gian và nguyên liệu có thể thay đổi khi nấu.</p>}
         </section>
       </div>
+
+      {pickerOpen && <RecipeIngredientPicker
+        groups={pantryGroups}
+        selectedNames={selectedPantryNames}
+        busy={generating}
+        error={actionError}
+        onSelectionChange={setSelectedPantryNames}
+        onGenerate={generateRecipes}
+        onClose={() => { setPickerOpen(false); setActionError('') }}
+      />}
 
       {selected && <div className="recipe-detail-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null) }}>
         <section ref={detailRef} className="recipe-detail" role="dialog" aria-modal="true" aria-labelledby="recipe-detail-title">

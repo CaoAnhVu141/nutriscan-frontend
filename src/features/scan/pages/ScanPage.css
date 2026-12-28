@@ -1,5 +1,5 @@
 .scan-page {
-  min-height: 100dvh;
+  min-height: 100svh;
   padding: max(30px, env(safe-area-inset-top)) 20px
     calc(112px + env(safe-area-inset-bottom));
   background: linear-gradient(180deg, #f3f9f2 0%, #ffffff 410px);
