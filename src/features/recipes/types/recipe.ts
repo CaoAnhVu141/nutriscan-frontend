@@ -49,3 +49,40 @@ export interface IngredientAvailability {
   missingQuantity: string | number | null
   unit: string | null
 }
+
+export interface RecipeCookIngredientRequest {
+  recipeIngredientId: number
+  quantity: string
+  unit: string
+}
+
+export interface RecipeCookRequest {
+  ingredients: RecipeCookIngredientRequest[]
+}
+
+export interface PantryDeduction {
+  pantryIngredientId: number
+  name: string
+  quantity: string | number
+  unit: string
+  expiryDate: string
+}
+
+export interface RecipeCookPreview {
+  recipeId: number
+  canCook: boolean
+  items: {
+    recipeIngredientId: number
+    name: string
+    requestedQuantity: string | number
+    unit: string
+    availableQuantity: string | number
+    missingQuantity: string | number
+    deductions: PantryDeduction[]
+  }[]
+}
+
+export interface RecipeCookResult {
+  recipe: SavedRecipe
+  deductions: PantryDeduction[]
+}

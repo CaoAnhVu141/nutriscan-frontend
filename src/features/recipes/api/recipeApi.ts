@@ -1,6 +1,6 @@
 import { ApiError, apiRequest } from '@/shared/api/httpClient'
 import type { ApiResponse } from '@/features/auth/types/auth'
-import type { CatalogRecipe, RecipeSuggestion, SavedRecipe } from '../types/recipe'
+import type { CatalogRecipe, RecipeCookPreview, RecipeCookRequest, RecipeCookResult, RecipeSuggestion, SavedRecipe } from '../types/recipe'
 
 function unwrap<T>(response: ApiResponse<T>): T {
   if (response.data == null) throw new ApiError('Máy chủ trả về dữ liệu rỗng. Vui lòng thử lại.')
@@ -25,5 +25,7 @@ export const recipeApi = {
     method: 'POST', body: { servings, recipeCount: 3, extraIngredients: [] }, timeoutMs: 90_000,
   })),
   toggleFavorite: async (id: number) => unwrap(await apiRequest<ApiResponse<SavedRecipe>>(`/recipes/${id}/favorite`, { method: 'PATCH' })),
+  previewCook: async (id: number, body: RecipeCookRequest) => unwrap(await apiRequest<ApiResponse<RecipeCookPreview>>(`/recipes/${id}/cook/preview`, { method: 'POST', body })),
+  cook: async (id: number, body: RecipeCookRequest) => unwrap(await apiRequest<ApiResponse<RecipeCookResult>>(`/recipes/${id}/cook`, { method: 'POST', body })),
   remove: async (id: number) => { await apiRequest<ApiResponse<null>>(`/recipes/${id}`, { method: 'DELETE' }) },
 }

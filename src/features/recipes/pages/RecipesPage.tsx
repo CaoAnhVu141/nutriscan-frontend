@@ -8,6 +8,7 @@ import { usePageTitle } from '@/shared/hooks/usePageTitle'
 import { recipeApi } from '../api/recipeApi'
 import { RecipeShoppingList } from '../components/RecipeShoppingList'
 import { RecipeMealLog } from '../components/RecipeMealLog'
+import { RecipeCookPanel } from '../components/RecipeCookPanel'
 import type { CatalogRecipe, RecipeCategory, RecipeSuggestion, SavedRecipe } from '../types/recipe'
 import {
   formatQuantity,
@@ -56,6 +57,7 @@ export function RecipesPage() {
   const [selected, setSelected] = useState<{ kind: 'catalog'; recipe: CatalogRecipe } | { kind: 'saved'; recipe: SavedRecipe } | null>(null)
   const [detailLoading, setDetailLoading] = useState<number | null>(null)
   const [detailError, setDetailError] = useState<{ id: number; message: string } | null>(null)
+  const [cookRevision, setCookRevision] = useState(0)
   const closeRef = useRef<HTMLButtonElement>(null)
   const detailRef = useRef<HTMLElement>(null)
 
@@ -157,8 +159,23 @@ export function RecipesPage() {
     } finally { setBusyId(null) }
   }
 
+  function handleCooked(updated: SavedRecipe) {
+    setSaved((items) => items.map((item) => item.id === updated.id ? updated : item))
+    setGeneratedSuggestions((items) => items.map((item) => item.recipe.id === updated.id
+      ? { ...item, recipe: updated, ingredientAvailability: updated.ingredientAvailability, canCook: updated.canCook }
+      : item))
+    setSelected((current) => current?.kind === 'saved' && current.recipe.id === updated.id
+      ? { kind: 'saved', recipe: updated }
+      : current)
+    setCookRevision((current) => current + 1)
+    void ingredientApi.list().then((items) => { setIngredients(items); setPantryError(false) }).catch(() => setPantryError(true))
+  }
+
+  const selectedId = selected?.recipe.id
+  const selectedKind = selected?.kind
+
   useEffect(() => {
-    if (!selected) return
+    if (selectedId == null) return
     const opener = document.activeElement as HTMLElement | null
     closeRef.current?.focus()
     const onKeyDown = (event: KeyboardEvent) => {
@@ -181,7 +198,7 @@ export function RecipesPage() {
       document.removeEventListener('keydown', onKeyDown)
       opener?.focus()
     }
-  }, [selected])
+  }, [selectedId, selectedKind])
 
   const pantryNames = useMemo(
     () => {
@@ -363,12 +380,13 @@ export function RecipesPage() {
             )}
             {selected.kind === 'saved' && detailLoading !== selected.recipe.id && detailError?.id !== selected.recipe.id && (
               <RecipeShoppingList
-                key={`saved-${selected.recipe.id}`}
+                key={`saved-${selected.recipe.id}-${cookRevision}`}
                 ingredients={selected.recipe.ingredientAvailability ?? []}
               />
             )}
             <h3>Cách làm</h3>
             <ol className="recipe-steps">{selected.kind === 'catalog' ? selected.recipe.steps.map((step) => <li key={step}>{step}</li>) : [...selected.recipe.steps].sort((a, b) => a.stepNumber - b.stepNumber).map((step) => <li key={step.id}>{step.instruction}</li>)}</ol>
+            {selected.kind === 'saved' && <RecipeCookPanel key={selected.recipe.id} recipe={selected.recipe} onCooked={handleCooked} />}
             <RecipeMealLog key={`${selected.kind}-${selected.recipe.id}`} recipe={selected.recipe} />
             {actionError && <p className="recipes-feedback" role="alert">{actionError}</p>}
             {selected.kind === 'saved' && <div className="recipe-detail-actions"><button type="button" disabled={busyId === selected.recipe.id} onClick={() => toggleFavorite(selected.recipe)}>{selected.recipe.isFavorite ? '♥ Đã yêu thích' : '♡ Yêu thích'}</button><button type="button" disabled={busyId === selected.recipe.id} onClick={() => removeRecipe(selected.recipe)}>Xóa công thức</button></div>}
