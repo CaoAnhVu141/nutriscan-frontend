@@ -6,6 +6,7 @@ import { AppPage } from '@/shared/components/AppPage'
 import { ArrowLeftIcon, CloseIcon, PantryIcon, RecipeIcon } from '@/shared/components/Icons'
 import { usePageTitle } from '@/shared/hooks/usePageTitle'
 import { recipeApi } from '../api/recipeApi'
+import { RecipeShoppingList } from '../components/RecipeShoppingList'
 import type { CatalogRecipe, RecipeCategory, RecipeSuggestion, SavedRecipe } from '../types/recipe'
 import {
   formatQuantity,
@@ -350,6 +351,21 @@ export function RecipesPage() {
                 </li>
               ))}
             </ul>
+            {selected.kind === 'catalog' && !pantryLoading && !pantryError && (
+              <RecipeShoppingList
+                key={`catalog-${selected.recipe.id}`}
+                ingredients={missingIngredients(selected.recipe, pantryNames).map((name) => ({
+                  name, status: 'missing' as const, requiredQuantity: null,
+                  availableQuantity: null, missingQuantity: null, unit: null,
+                }))}
+              />
+            )}
+            {selected.kind === 'saved' && detailLoading !== selected.recipe.id && detailError?.id !== selected.recipe.id && (
+              <RecipeShoppingList
+                key={`saved-${selected.recipe.id}`}
+                ingredients={selected.recipe.ingredientAvailability ?? []}
+              />
+            )}
             <h3>Cách làm</h3>
             <ol className="recipe-steps">{selected.kind === 'catalog' ? selected.recipe.steps.map((step) => <li key={step}>{step}</li>) : [...selected.recipe.steps].sort((a, b) => a.stepNumber - b.stepNumber).map((step) => <li key={step.id}>{step.instruction}</li>)}</ol>
             {actionError && <p className="recipes-feedback" role="alert">{actionError}</p>}
