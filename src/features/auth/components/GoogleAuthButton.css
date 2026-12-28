@@ -1,0 +1,61 @@
+.google-auth {
+  width: 100%;
+  text-align: center;
+}
+
+.google-auth-placeholder {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 13px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: var(--color-heading);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-control);
+  cursor: not-allowed;
+}
+
+.google-auth-mark {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  object-fit: contain;
+}
+
+.google-auth-badge {
+  margin-left: auto;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.google-auth-hint {
+  margin: 8px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.google-auth-error {
+  margin: 8px 0 0;
+  color: var(--color-error, #b42318);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 360px) {
+  .google-auth-placeholder { gap: 6px; font-size: 0.8125rem; }
+  .google-auth-badge { font-size: 0.625rem; }
+}

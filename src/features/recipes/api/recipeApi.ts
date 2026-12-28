@@ -21,6 +21,7 @@ export const recipeApi = {
   catalog: async () => unwrap(await apiRequest<ApiResponse<CatalogRecipe[]>>('/recipes/catalog', { auth: false })),
   listSaved,
   get: async (id: number) => unwrap(await apiRequest<ApiResponse<SavedRecipe>>(`/recipes/${id}`)),
+  previewServings: async (id: number, servings: number) => unwrap(await apiRequest<ApiResponse<SavedRecipe>>(`/recipes/${id}/servings-preview?servings=${servings}`)),
   generate: async (servings = 2) => unwrap(await apiRequest<ApiResponse<RecipeSuggestion[]>>('/recipes/generate', {
     method: 'POST', body: { servings, recipeCount: 3, extraIngredients: [] }, timeoutMs: 90_000,
   })),

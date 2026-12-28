@@ -9,6 +9,7 @@ import { recipeApi } from '../api/recipeApi'
 import { RecipeShoppingList } from '../components/RecipeShoppingList'
 import { RecipeMealLog } from '../components/RecipeMealLog'
 import { RecipeCookPanel } from '../components/RecipeCookPanel'
+import { RecipeServingsControl } from '../components/RecipeServingsControl'
 import type { CatalogRecipe, RecipeCategory, RecipeSuggestion, SavedRecipe } from '../types/recipe'
 import {
   formatQuantity,
@@ -58,6 +59,10 @@ export function RecipesPage() {
   const [detailLoading, setDetailLoading] = useState<number | null>(null)
   const [detailError, setDetailError] = useState<{ id: number; message: string } | null>(null)
   const [cookRevision, setCookRevision] = useState(0)
+  const [cookFeedback, setCookFeedback] = useState<number | null>(null)
+  const [servingsPreview, setServingsPreview] = useState<SavedRecipe | null>(null)
+  const [servingsRefreshing, setServingsRefreshing] = useState(false)
+  const [cookBusy, setCookBusy] = useState(false)
   const closeRef = useRef<HTMLButtonElement>(null)
   const detailRef = useRef<HTMLElement>(null)
 
@@ -111,6 +116,9 @@ export function RecipesPage() {
 
   async function openSavedRecipe(recipe: SavedRecipe) {
     setSelected({ kind: 'saved', recipe })
+    setServingsPreview(null)
+    setServingsRefreshing(false)
+    setCookFeedback(null)
     setDetailLoading(recipe.id)
     setDetailError(null)
     try {
@@ -154,12 +162,14 @@ export function RecipesPage() {
       setSaved((items) => items.filter((item) => item.id !== recipe.id))
       setGeneratedSuggestions((items) => items.filter((item) => item.recipe.id !== recipe.id))
       setSelected(null)
+      setServingsPreview(null)
     } catch (error) {
       setActionError(error instanceof Error ? error.message : 'Không thể xóa công thức.')
     } finally { setBusyId(null) }
   }
 
   function handleCooked(updated: SavedRecipe) {
+    const scaledServings = servingsPreview?.id === updated.id ? servingsPreview.servings : null
     setSaved((items) => items.map((item) => item.id === updated.id ? updated : item))
     setGeneratedSuggestions((items) => items.map((item) => item.recipe.id === updated.id
       ? { ...item, recipe: updated, ingredientAvailability: updated.ingredientAvailability, canCook: updated.canCook }
@@ -168,7 +178,26 @@ export function RecipesPage() {
       ? { kind: 'saved', recipe: updated }
       : current)
     setCookRevision((current) => current + 1)
+    setCookFeedback(updated.id)
     void ingredientApi.list().then((items) => { setIngredients(items); setPantryError(false) }).catch(() => setPantryError(true))
+    if (scaledServings != null && scaledServings !== updated.servings) {
+      setServingsRefreshing(true)
+      void recipeApi.previewServings(updated.id, scaledServings)
+        .then(setServingsPreview)
+        .catch(() => setServingsPreview(null))
+        .finally(() => setServingsRefreshing(false))
+    } else {
+      setServingsPreview(null)
+    }
+  }
+
+  async function applyServings(recipe: SavedRecipe, servings: number) {
+    if (servings === recipe.servings) {
+      setServingsPreview(null)
+    } else {
+      setServingsPreview(await recipeApi.previewServings(recipe.id, servings))
+    }
+    setDetailError(null)
   }
 
   const selectedId = selected?.recipe.id
@@ -243,6 +272,9 @@ export function RecipesPage() {
     const search = normalize(query)
     return !search || normalize(recipe.title).includes(search) || recipe.ingredients.some((item) => normalize(item.name).includes(search))
   })
+  const viewedSavedRecipe = selected?.kind === 'saved'
+    ? servingsPreview?.id === selected.recipe.id ? servingsPreview : selected.recipe
+    : null
   return (
     <AppPage>
       <div className="recipes-page">
@@ -344,10 +376,18 @@ export function RecipesPage() {
           <div className="recipe-detail-body">
             <h2 id="recipe-detail-title">{selected.kind === 'catalog' ? selected.recipe.name : selected.recipe.title}</h2>
             <p>{selected.recipe.description}</p>
-            <div className="recipe-detail-stats"><span>{selected.kind === 'catalog' ? selected.recipe.minutes : (selected.recipe.prepMinutes ?? 0) + (selected.recipe.cookMinutes ?? 0)} phút</span><span>{selected.recipe.servings} khẩu phần</span></div>
+            <div className="recipe-detail-stats"><span>{selected.kind === 'catalog' ? selected.recipe.minutes : (selected.recipe.prepMinutes ?? 0) + (selected.recipe.cookMinutes ?? 0)} phút</span><span>{viewedSavedRecipe?.servings ?? selected.recipe.servings} khẩu phần</span></div>
+            {selected.kind === 'catalog' && <p className="recipe-servings-note">Món tham khảo chưa có định lượng nguyên liệu nên chưa thể tính lại khẩu phần.</p>}
+            {selected.kind === 'saved' && <RecipeServingsControl
+              key={`${selected.recipe.id}-${viewedSavedRecipe?.servings ?? selected.recipe.servings}`}
+              originalServings={selected.recipe.servings}
+              shownServings={viewedSavedRecipe?.servings ?? selected.recipe.servings}
+              disabled={detailLoading === selected.recipe.id || servingsRefreshing || cookBusy}
+              onApply={(servings) => applyServings(selected.recipe, servings)}
+            />}
             {selected.kind === 'saved' && (
-              <p className="recipe-detail-availability" data-status={detailLoading === selected.recipe.id || detailError?.id === selected.recipe.id ? 'unknown' : suggestionTone(selected.recipe)} role="status">
-                {detailLoading === selected.recipe.id ? 'Đang kiểm tra số lượng trong tủ…' : detailError?.id === selected.recipe.id ? `Không kiểm tra được lượng hiện tại: ${detailError.message}` : suggestionLabel(selected.recipe)}
+              <p className="recipe-detail-availability" data-status={detailLoading === selected.recipe.id || servingsRefreshing || detailError?.id === selected.recipe.id ? 'unknown' : suggestionTone(viewedSavedRecipe ?? selected.recipe)} role="status">
+                {detailLoading === selected.recipe.id || servingsRefreshing ? 'Đang kiểm tra số lượng trong tủ…' : detailError?.id === selected.recipe.id ? `Không kiểm tra được lượng hiện tại: ${detailError.message}` : suggestionLabel(viewedSavedRecipe ?? selected.recipe)}
               </p>
             )}
             <h3>Nguyên liệu</h3>
@@ -357,15 +397,15 @@ export function RecipesPage() {
                   <span>{ingredient}</span>
                   {!pantryLoading && !pantryError && <small data-status="unknown">{pantryNames.has(normalize(ingredient)) ? 'Có tên trong tủ' : 'Chưa có trong tủ'}</small>}
                 </li>
-              )) : detailLoading !== selected.recipe.id && detailError?.id !== selected.recipe.id && selected.recipe.ingredientAvailability?.length ? selected.recipe.ingredientAvailability.map((ingredient, index) => (
+              )) : detailLoading !== selected.recipe.id && !servingsRefreshing && detailError?.id !== selected.recipe.id && (viewedSavedRecipe ?? selected.recipe).ingredientAvailability?.length ? (viewedSavedRecipe ?? selected.recipe).ingredientAvailability?.map((ingredient, index) => (
                 <li key={`${ingredient.name}-${index}`}>
                   <span>{[formatQuantity(ingredient.requiredQuantity), ingredient.unit, ingredient.name].filter(Boolean).join(' ')}</span>
                   <small data-status={ingredient.status}>{ingredientAvailabilityLabel(ingredient)}</small>
                 </li>
-              )) : selected.recipe.ingredients.map((ingredient) => (
+              )) : (viewedSavedRecipe ?? selected.recipe).ingredients.map((ingredient) => (
                 <li key={ingredient.id}>
-                  <span>{[ingredient.quantity, ingredient.unit, ingredient.name].filter((part) => part != null && part !== '').join(' ')}</span>
-                  <small data-status="unknown">{detailLoading === selected.recipe.id ? 'Đang kiểm tra…' : 'Chưa kiểm tra lượng hiện tại'}</small>
+                  <span>{[formatQuantity(ingredient.quantity), ingredient.unit, ingredient.name].filter((part) => part != null && part !== '').join(' ')}</span>
+                  <small data-status="unknown">{detailLoading === selected.recipe.id || servingsRefreshing ? 'Đang kiểm tra…' : 'Chưa kiểm tra lượng hiện tại'}</small>
                 </li>
               ))}
             </ul>
@@ -378,18 +418,19 @@ export function RecipesPage() {
                 }))}
               />
             )}
-            {selected.kind === 'saved' && detailLoading !== selected.recipe.id && detailError?.id !== selected.recipe.id && (
+            {selected.kind === 'saved' && detailLoading !== selected.recipe.id && !servingsRefreshing && detailError?.id !== selected.recipe.id && (
               <RecipeShoppingList
-                key={`saved-${selected.recipe.id}-${cookRevision}`}
-                ingredients={selected.recipe.ingredientAvailability ?? []}
+                key={`saved-${selected.recipe.id}-${viewedSavedRecipe?.servings ?? selected.recipe.servings}-${cookRevision}`}
+                ingredients={(viewedSavedRecipe ?? selected.recipe).ingredientAvailability ?? []}
               />
             )}
             <h3>Cách làm</h3>
             <ol className="recipe-steps">{selected.kind === 'catalog' ? selected.recipe.steps.map((step) => <li key={step}>{step}</li>) : [...selected.recipe.steps].sort((a, b) => a.stepNumber - b.stepNumber).map((step) => <li key={step.id}>{step.instruction}</li>)}</ol>
-            {selected.kind === 'saved' && <RecipeCookPanel key={selected.recipe.id} recipe={selected.recipe} onCooked={handleCooked} />}
+            {selected.kind === 'saved' && <RecipeCookPanel key={`${selected.recipe.id}-${viewedSavedRecipe?.servings ?? selected.recipe.servings}`} recipe={viewedSavedRecipe ?? selected.recipe} disabled={servingsRefreshing || cookBusy} cooked={cookFeedback === selected.recipe.id} onCooked={handleCooked} onBusyChange={setCookBusy} />}
+            {selected.kind === 'saved' && cookFeedback === selected.recipe.id && <p className="recipe-cook-success" role="status">Đã trừ nguyên liệu khỏi tủ. Bạn có thể kiểm tra lại trong Tủ đồ.</p>}
             <RecipeMealLog key={`${selected.kind}-${selected.recipe.id}`} recipe={selected.recipe} />
             {actionError && <p className="recipes-feedback" role="alert">{actionError}</p>}
-            {selected.kind === 'saved' && <div className="recipe-detail-actions"><button type="button" disabled={busyId === selected.recipe.id} onClick={() => toggleFavorite(selected.recipe)}>{selected.recipe.isFavorite ? '♥ Đã yêu thích' : '♡ Yêu thích'}</button><button type="button" disabled={busyId === selected.recipe.id} onClick={() => removeRecipe(selected.recipe)}>Xóa công thức</button></div>}
+            {selected.kind === 'saved' && <div className="recipe-detail-actions"><button type="button" disabled={busyId === selected.recipe.id || cookBusy} onClick={() => toggleFavorite(selected.recipe)}>{selected.recipe.isFavorite ? '♥ Đã yêu thích' : '♡ Yêu thích'}</button><button type="button" disabled={busyId === selected.recipe.id || cookBusy} onClick={() => removeRecipe(selected.recipe)}>Xóa công thức</button></div>}
             <Link className="recipe-detail-pantry" to="/pantry" onClick={() => setSelected(null)}>Kiểm tra tủ đồ <span aria-hidden="true">→</span></Link>
           </div>
         </section>

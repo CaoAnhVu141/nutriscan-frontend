@@ -3,6 +3,7 @@ import { GoogleLogin } from '@react-oauth/google'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/shared/auth/authContextValue'
 import { googleLoginAccount } from '@/features/auth/api/authApi'
+import './GoogleAuthButton.css'
 
 type Props = {
   mode?: 'login' | 'register'
@@ -17,18 +18,26 @@ export default function GoogleAuthButton({
   const navigate = useNavigate()
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const googleAuthReady = import.meta.env.VITE_GOOGLE_AUTH_ENABLED === 'true' && Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID)
 
-  if (!import.meta.env.VITE_GOOGLE_CLIENT_ID) {
-    return <p>Google chưa được cấu hình.</p>
+  if (!googleAuthReady) {
+    return (
+      <div className="google-auth">
+        <button className="google-auth-placeholder" type="button" disabled aria-describedby="google-auth-hint">
+          <img className="google-auth-mark" src="/google-g.png" alt="" aria-hidden="true" width="20" height="20" />
+          <span>{mode === 'register' ? 'Đăng ký với Google' : 'Tiếp tục với Google'}</span>
+          <span className="google-auth-badge">Chuẩn bị done</span>
+        </button>
+      </div>
+    )
   }
 
-
   return (
-    <div style={{ width: '100%', textAlign: 'center' }}>
+    <div className="google-auth">
       {disabled ? (
-        <p>Vui lòng đồng ý điều khoản trước khi đăng ký.</p>
+        <p className="google-auth-hint">Vui lòng đồng ý điều khoản trước khi đăng ký.</p>
       ) : loading ? (
-        <p>Đang xác thực Google...</p>
+        <p className="google-auth-hint" role="status">Đang xác thực Google...</p>
       ) : (
         <GoogleLogin
           theme="outline"
@@ -79,7 +88,7 @@ export default function GoogleAuthButton({
       )}
 
       {error && (
-        <p role="alert" style={{ color: '#dc2626', fontSize: 13 }}>
+        <p role="alert" className="google-auth-error">
           {error}
         </p>
       )}

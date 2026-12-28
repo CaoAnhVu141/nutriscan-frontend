@@ -27,20 +27,18 @@ function expiryLabel(value: string) {
   return `${day}/${month}/${year}`
 }
 
-export function RecipeCookPanel({ recipe, onCooked }: { recipe: SavedRecipe; onCooked: (updated: SavedRecipe) => void }) {
+export function RecipeCookPanel({ recipe, disabled, cooked, onCooked, onBusyChange }: { recipe: SavedRecipe; disabled: boolean; cooked: boolean; onCooked: (updated: SavedRecipe) => void; onBusyChange: (busy: boolean) => void }) {
   const [open, setOpen] = useState(false)
   const [drafts, setDrafts] = useState<Draft[]>(() => makeDrafts(recipe))
   const [preview, setPreview] = useState<RecipeCookPreview | null>(null)
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const [success, setSuccess] = useState('')
 
   function openReview() {
     setDrafts(makeDrafts(recipe))
     setPreview(null)
     setError('')
-    setSuccess('')
     setOpen(true)
   }
 
@@ -74,6 +72,7 @@ export function RecipeCookPanel({ recipe, onCooked }: { recipe: SavedRecipe; onC
     const request = buildRequest()
     if (!request) return
     setLoading(true)
+    onBusyChange(true)
     setError('')
     try {
       setPreview(await recipeApi.previewCook(recipe.id, request))
@@ -81,6 +80,7 @@ export function RecipeCookPanel({ recipe, onCooked }: { recipe: SavedRecipe; onC
       setError(cause instanceof Error ? cause.message : 'Không kiểm tra được số lượng trong tủ.')
     } finally {
       setLoading(false)
+      onBusyChange(false)
     }
   }
 
@@ -89,23 +89,24 @@ export function RecipeCookPanel({ recipe, onCooked }: { recipe: SavedRecipe; onC
     const request = buildRequest()
     if (!request) return
     setSaving(true)
+    onBusyChange(true)
     setError('')
     try {
       const result = await recipeApi.cook(recipe.id, request)
       onCooked(result.recipe)
       setOpen(false)
-      setSuccess(`Đã trừ nguyên liệu từ ${new Set(result.deductions.map((item) => item.pantryIngredientId)).size} lô trong tủ.`)
     } catch (cause) {
       setPreview(null)
       setError(`${cause instanceof Error ? cause.message : 'Không thể trừ nguyên liệu.'} Hãy kiểm tra lại trước khi xác nhận.`)
     } finally {
       setSaving(false)
+      onBusyChange(false)
     }
   }
 
   return (
     <section className="recipe-cook" aria-label="Xác nhận nấu và trừ nguyên liệu">
-      {!open && <button className="recipe-cook-open" type="button" onClick={openReview}>{success ? 'Nấu thêm lần nữa' : 'Đã nấu · trừ nguyên liệu'}</button>}
+      {!open && <button className="recipe-cook-open" type="button" disabled={disabled} onClick={openReview}>{cooked ? 'Nấu thêm lần nữa' : 'Đã nấu · trừ nguyên liệu'}</button>}
       {open && <div className="recipe-cook-review">
         <h3>Xác nhận lượng đã dùng</h3>
         <p>Chỉnh lượng thực tế. Bỏ chọn nguyên liệu không lấy từ tủ. Lô gần hết hạn được dùng trước.</p>
@@ -133,7 +134,6 @@ export function RecipeCookPanel({ recipe, onCooked }: { recipe: SavedRecipe; onC
           <button type="button" disabled={loading || saving} onClick={() => { setOpen(false); setPreview(null); setError('') }}>Huỷ</button>
         </div>
       </div>}
-      {success && !open && <p className="recipe-cook-success" role="status">{success}</p>}
     </section>
   )
 }
