@@ -1,6 +1,6 @@
 .placeholder-page {
   display: grid;
-  min-height: 100dvh;
+  min-height: 100svh;
   align-content: center;
   justify-items: center;
   gap: 6px;
@@ -25,6 +25,6 @@
 
 @media (min-width: 431px) {
   .placeholder-page {
-    min-height: calc(100dvh - 48px);
+    min-height: calc(100svh - 48px);
   }
 }

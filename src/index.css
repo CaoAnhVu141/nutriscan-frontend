@@ -60,13 +60,14 @@ html {
   background: var(--color-page-background);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  overscroll-behavior-y: none;
 }
 
 body {
   min-width: 320px;
-  min-height: 100dvh;
+  min-height: 100svh;
   margin: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 button,
@@ -83,8 +84,13 @@ input {
   -webkit-tap-highlight-color: transparent;
 }
 
+button,
+a {
+  touch-action: manipulation;
+}
+
 #root {
-  min-height: 100dvh;
+  min-height: 100svh;
 }
 
 :where(h1, h2, h3) {
