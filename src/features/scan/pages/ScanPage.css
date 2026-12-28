@@ -31,7 +31,79 @@
   font-size: 1.2rem;
 }
 
-.scan-results-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}.scan-results-heading h2{margin-bottom:10px}.scan-results-heading button{min-height:42px;padding:0 12px;border:1px solid var(--color-primary-dark);border-radius:12px;background:#fff;color:var(--color-primary-dark);font:inherit;font-size:.8rem;font-weight:800;cursor:pointer}.scan-results-heading button:disabled{opacity:.5;cursor:not-allowed}.scan-results-heading button:focus-visible{outline:3px solid var(--color-focus-ring);outline-offset:2px}
+.scan-results-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 28px 4px 14px;
+}
+
+.scan-results-heading h2 {
+  margin: 0;
+}
+
+.scan-results-heading button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-primary-dark);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--color-primary-dark);
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.scan-results-heading button:disabled { opacity: .5; cursor: not-allowed; }
+.scan-results-heading button:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }
+
+.scan-empty-result {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  padding: 22px 18px;
+  border: 1px solid #f2c8c1;
+  border-radius: 20px;
+  background: #fff5f2;
+  box-shadow: 0 8px 22px rgba(148, 55, 41, .06);
+  text-align: center;
+}
+
+.scan-empty-result h3 {
+  margin: 0;
+  color: #922f26;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.scan-empty-result p {
+  max-width: 33ch;
+  margin: 0;
+  color: #78453e;
+  font-size: .875rem;
+  line-height: 1.55;
+}
+
+.scan-empty-result button {
+  min-height: 44px;
+  margin-top: 7px;
+  padding: 0 14px;
+  border: 1px solid #ac4a3d;
+  border-radius: 12px;
+  background: #fff;
+  color: #922f26;
+  font: inherit;
+  font-size: .83rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.scan-empty-result button:hover { background: #ffebe6; }
+.scan-empty-result button:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }
+.scan-empty-result button:disabled { opacity: .5; cursor: not-allowed; }
 
 .scan-page header p,
 .scan-note {

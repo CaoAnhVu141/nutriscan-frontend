@@ -61,6 +61,7 @@
 }
 
 .home-bell {
+  position: relative;
   display: grid;
   flex: 0 0 44px;
   width: 44px;
@@ -77,6 +78,8 @@
     background-color var(--motion-fast),
     transform var(--motion-fast);
 }
+
+.home-bell-dot { position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border: 1px solid white; border-radius: 50%; background: #d65c31; }
 
 .home-bell:active {
   transform: scale(0.94);
@@ -441,6 +444,8 @@
   font-size: 0.75rem;
   line-height: 1.5;
 }
+
+.home-notifications a { display: inline-block; margin-top: 9px; color: var(--color-primary-dark); font-size: .78rem; font-weight: 750; }
 
 .home-bell[aria-expanded='true'] {
   color: var(--color-primary-dark);
