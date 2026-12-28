@@ -30,7 +30,7 @@ const FILTERS: { value: Filter; label: string }[] = [
 ]
 
 function normalize(value: string) {
-  return value.trim().toLocaleLowerCase('vi-VN')
+  return value.trim().replace(/\s+/g, ' ').toLocaleLowerCase('vi-VN')
 }
 
 function missingIngredients(recipe: CatalogRecipe, pantry: Set<string>) {
@@ -45,6 +45,7 @@ export function RecipesPage() {
   const [catalog, setCatalog] = useState<CatalogRecipe[]>([])
   const [saved, setSaved] = useState<SavedRecipe[]>([])
   const [generatedSuggestions, setGeneratedSuggestions] = useState<RecipeSuggestion[]>([])
+  const [selectedPantryNames, setSelectedPantryNames] = useState<string[]>([])
   const [catalogLoading, setCatalogLoading] = useState(true)
   const [catalogError, setCatalogError] = useState('')
   const [savedLoading, setSavedLoading] = useState(true)
@@ -87,10 +88,14 @@ export function RecipesPage() {
   }, [])
 
   async function generateRecipes() {
+    if (selectedPantryIds.length === 0) {
+      setActionError('Hãy chọn ít nhất một nguyên liệu trong tủ để gợi ý món.')
+      return
+    }
     setActionError('')
     setGenerating(true)
     try {
-      const suggestions = (await recipeApi.generate()).map((item) => ({
+      const suggestions = (await recipeApi.generate(selectedPantryIds)).map((item) => ({
         ...item,
         recipe: {
           ...item.recipe,
@@ -229,7 +234,7 @@ export function RecipesPage() {
     }
   }, [selectedId, selectedKind])
 
-  const pantryNames = useMemo(
+  const pantryGroups = useMemo(
     () => {
       const now = new Date()
       const today = [
@@ -237,10 +242,24 @@ export function RecipesPage() {
         String(now.getMonth() + 1).padStart(2, '0'),
         String(now.getDate()).padStart(2, '0'),
       ].join('-')
-      return new Set(ingredients.filter((item) => item.expiryDate >= today).map((item) => normalize(item.name)))
+      const groups = new Map<string, { key: string; name: string; ids: number[]; amounts: Map<string, number> }>()
+      for (const item of ingredients) {
+        if (item.expiryDate.slice(0, 10) < today || Number(item.quantity) <= 0) continue
+        const key = normalize(item.name)
+        const group = groups.get(key) ?? { key, name: item.name.trim(), ids: [], amounts: new Map<string, number>() }
+        group.ids.push(item.id)
+        group.amounts.set(item.unit, (group.amounts.get(item.unit) ?? 0) + Number(item.quantity))
+        groups.set(key, group)
+      }
+      return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name, 'vi-VN'))
     },
     [ingredients],
   )
+  const pantryNames = useMemo(() => new Set(pantryGroups.map((group) => group.key)), [pantryGroups])
+  const selectedGroupCount = selectedPantryNames.filter((name) => pantryNames.has(name)).length
+  const selectedPantryIds = pantryGroups
+    .filter((group) => selectedPantryNames.includes(group.key))
+    .flatMap((group) => group.ids)
 
   const recipes = useMemo(() => {
     const search = normalize(query)
@@ -291,10 +310,28 @@ export function RecipesPage() {
             <p>{pantryLoading ? 'Đang kiểm tra nguyên liệu…' : pantryError
               ? 'Chưa kết nối được với tủ đồ.'
               : pantryNames.size === 0 ? 'Thêm nguyên liệu còn hạn để nhận gợi ý phù hợp.'
-                : 'Tạo gợi ý món theo số lượng nguyên liệu còn lại trong tủ.'}</p>
+                : 'Chọn nguyên liệu muốn dùng; món gợi ý sẽ tính đúng số lượng của các lô đã chọn.'}</p>
             <Link to="/pantry">Xem tủ đồ <span aria-hidden="true">→</span></Link>
-            <button className="recipes-generate" type="button" disabled={generating || pantryLoading || pantryError || pantryNames.size === 0} onClick={generateRecipes}>
-              {generating ? 'Đang gợi ý món…' : 'Gợi ý món từ tủ đồ'}
+            {!pantryLoading && !pantryError && pantryGroups.length > 0 && (
+              <div className="recipes-pantry-picker">
+                <div className="recipes-pantry-picker-heading">
+                  <strong>Nguyên liệu muốn dùng ({selectedGroupCount}/{pantryGroups.length})</strong>
+                  <button type="button" disabled={generating} onClick={() => setSelectedPantryNames(selectedGroupCount === pantryGroups.length ? [] : pantryGroups.map((group) => group.key))}>
+                    {selectedGroupCount === pantryGroups.length ? 'Bỏ chọn' : 'Chọn tất cả'}
+                  </button>
+                </div>
+                <div className="recipes-pantry-options" role="group" aria-label="Chọn nguyên liệu trong tủ">
+                  {pantryGroups.map((group) => (
+                    <label key={group.key}>
+                      <input type="checkbox" checked={selectedPantryNames.includes(group.key)} disabled={generating} onChange={(event) => setSelectedPantryNames((current) => event.target.checked ? [...current, group.key] : current.filter((name) => name !== group.key))} />
+                      <span><strong>{group.name}</strong><small>{[...group.amounts].map(([unit, amount]) => `${amount.toLocaleString('vi-VN')} ${unit}`).join(' · ')}{group.ids.length > 1 ? ` · ${group.ids.length} lô` : ''}</small></span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+            <button className="recipes-generate" type="button" disabled={generating || pantryLoading || pantryError || selectedPantryIds.length === 0} onClick={generateRecipes}>
+              {generating ? 'Đang gợi ý món…' : `Gợi ý với ${selectedGroupCount} nguyên liệu`}
             </button>
           </div>
         </section>

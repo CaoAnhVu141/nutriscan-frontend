@@ -22,8 +22,8 @@ export const recipeApi = {
   listSaved,
   get: async (id: number) => unwrap(await apiRequest<ApiResponse<SavedRecipe>>(`/recipes/${id}`)),
   previewServings: async (id: number, servings: number) => unwrap(await apiRequest<ApiResponse<SavedRecipe>>(`/recipes/${id}/servings-preview?servings=${servings}`)),
-  generate: async (servings = 2) => unwrap(await apiRequest<ApiResponse<RecipeSuggestion[]>>('/recipes/generate', {
-    method: 'POST', body: { servings, recipeCount: 3, extraIngredients: [] }, timeoutMs: 90_000,
+  generate: async (selectedIngredientIds: number[], servings = 2) => unwrap(await apiRequest<ApiResponse<RecipeSuggestion[]>>('/recipes/generate', {
+    method: 'POST', body: { servings, recipeCount: 3, extraIngredients: [], selectedIngredientIds }, timeoutMs: 90_000,
   })),
   toggleFavorite: async (id: number) => unwrap(await apiRequest<ApiResponse<SavedRecipe>>(`/recipes/${id}/favorite`, { method: 'PATCH' })),
   previewCook: async (id: number, body: RecipeCookRequest) => unwrap(await apiRequest<ApiResponse<RecipeCookPreview>>(`/recipes/${id}/cook/preview`, { method: 'POST', body })),
