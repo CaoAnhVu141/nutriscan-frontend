@@ -75,13 +75,15 @@ export function ScanPage() {
     })
   }
   function addManualRow() {
-    setRows(old => [...old, {
+    setRows(old => [{
       name: '', category: 'other', quantity: '', unit: '', expiryDate: '',
       confidence: 0, selected: true, quantityDetected: false, manual: true,
-    }])
+    }, ...old])
     setError('')
+    setFieldErrors({})
     setDuplicateMatches({})
     setDuplicateChoices({})
+    requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.scan-result fieldset input')?.focus())
   }
   async function scan() {
     if (!file || busy) return

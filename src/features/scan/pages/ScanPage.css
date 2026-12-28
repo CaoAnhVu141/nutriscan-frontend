@@ -31,7 +31,7 @@
   font-size: 1.2rem;
 }
 
-.scan-results-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.scan-results-heading h2{margin-bottom:10px}.scan-results-heading button{min-height:42px;padding:0 12px;border:1px solid var(--color-primary-dark);border-radius:12px;background:#fff;color:var(--color-primary-dark);font:inherit;font-size:.8rem;font-weight:800;cursor:pointer}.scan-results-heading button:disabled{opacity:.5;cursor:not-allowed}.scan-results-heading button:focus-visible{outline:3px solid var(--color-focus-ring);outline-offset:2px}
+.scan-results-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}.scan-results-heading h2{margin-bottom:10px}.scan-results-heading button{min-height:42px;padding:0 12px;border:1px solid var(--color-primary-dark);border-radius:12px;background:#fff;color:var(--color-primary-dark);font:inherit;font-size:.8rem;font-weight:800;cursor:pointer}.scan-results-heading button:disabled{opacity:.5;cursor:not-allowed}.scan-results-heading button:focus-visible{outline:3px solid var(--color-focus-ring);outline-offset:2px}
 
 .scan-page header p,
 .scan-note {
