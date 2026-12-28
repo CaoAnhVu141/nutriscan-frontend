@@ -599,3 +599,4 @@
 .pantry-item:hover {
   border-color: var(--color-border-strong);
 }
+.pantry-category-filter{display:grid;gap:7px;margin:0 0 16px;color:var(--color-heading);font-size:.82rem;font-weight:800}.pantry-category-filter select{min-height:46px;width:100%;padding:0 12px;border:1px solid var(--color-border-strong);border-radius:12px;background:var(--color-surface);color:var(--color-heading);font:inherit;font-size:.9rem}.pantry-category-filter select:focus-visible{outline:3px solid var(--color-focus-ring);outline-offset:2px}

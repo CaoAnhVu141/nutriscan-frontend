@@ -122,6 +122,7 @@ export function PantryPage() {
   const [toolType, setToolType] =
     useState<KitchenToolType>('cooking')
   const [expiryFilter, setExpiryFilter] = useState<ExpiryFilter>('all')
+  const [categoryFilter, setCategoryFilter] = useState<IngredientCategory | 'all'>('all')
   const [reload, setReload] = useState(0)
   const [confirming, setConfirming] = useState<Item | null>(null)
 
@@ -176,7 +177,7 @@ export function PantryPage() {
       .toLocaleLowerCase('vi')
       .includes(search.trim().toLocaleLowerCase('vi'))
 
-    return matches && (
+    return matches && (tab !== 'ingredients' || categoryFilter === 'all' || ('category' in item && item.category === categoryFilter)) && (
       expiryFilter === 'all' ||
       tab !== 'ingredients' ||
       ('expiryDate' in item && freshness(item.expiryDate) === expiryFilter)
@@ -187,6 +188,7 @@ export function PantryPage() {
     setTab(next)
     setSearch('')
     setExpiryFilter('all')
+    setCategoryFilter('all')
     setFormOpen(false)
   }
 
@@ -362,6 +364,14 @@ export function PantryPage() {
           ))}
         </div>
 
+        {tab === 'ingredients' && <label className="pantry-category-filter">
+          Loại nguyên liệu
+          <select value={categoryFilter} onChange={event => setCategoryFilter(event.target.value as IngredientCategory | 'all')}>
+            <option value="all">Tất cả loại</option>
+            {Object.entries(categories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>}
+
         {tab === 'ingredients' && !loading && (expiredCount > 0 || expiringSoonCount > 0) && (
           <div className="pantry-alerts" role="group" aria-label="Lọc nguyên liệu theo hạn dùng">
             {expiredCount > 0 && <button
@@ -402,19 +412,20 @@ export function PantryPage() {
             {visibleItems.length === 0 && !error && (
               <div className="pantry-empty">
                 <BoxIcon className="pantry-empty-icon" width={34} height={34} />
-                <h3>{search || expiryFilter !== 'all' ? 'Không tìm thấy kết quả' : 'Chưa có dữ liệu'}</h3>
+                <h3>{search || expiryFilter !== 'all' || categoryFilter !== 'all' ? 'Không tìm thấy kết quả' : 'Chưa có dữ liệu'}</h3>
                 <p>
-                  {search || expiryFilter !== 'all'
+                  {search || expiryFilter !== 'all' || categoryFilter !== 'all'
                     ? 'Thử từ khoá khác hoặc bỏ bộ lọc.'
                     : 'Thêm và quản lý đồ dùng trong căn bếp của bạn.'}
                 </p>
-                {search || expiryFilter !== 'all' ? (
+                {search || expiryFilter !== 'all' || categoryFilter !== 'all' ? (
                   <button
                     type="button"
                     className="pantry-empty-action"
                     onClick={() => {
                       setSearch('')
                       setExpiryFilter('all')
+                      setCategoryFilter('all')
                     }}
                   >
                     Xoá bộ lọc

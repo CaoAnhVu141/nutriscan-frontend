@@ -7,6 +7,7 @@ import { ArrowLeftIcon, CloseIcon, PantryIcon, RecipeIcon } from '@/shared/compo
 import { usePageTitle } from '@/shared/hooks/usePageTitle'
 import { recipeApi } from '../api/recipeApi'
 import { RecipeShoppingList } from '../components/RecipeShoppingList'
+import { RecipeMealLog } from '../components/RecipeMealLog'
 import type { CatalogRecipe, RecipeCategory, RecipeSuggestion, SavedRecipe } from '../types/recipe'
 import {
   formatQuantity,
@@ -368,6 +369,7 @@ export function RecipesPage() {
             )}
             <h3>Cách làm</h3>
             <ol className="recipe-steps">{selected.kind === 'catalog' ? selected.recipe.steps.map((step) => <li key={step}>{step}</li>) : [...selected.recipe.steps].sort((a, b) => a.stepNumber - b.stepNumber).map((step) => <li key={step.id}>{step.instruction}</li>)}</ol>
+            <RecipeMealLog key={`${selected.kind}-${selected.recipe.id}`} recipe={selected.recipe} />
             {actionError && <p className="recipes-feedback" role="alert">{actionError}</p>}
             {selected.kind === 'saved' && <div className="recipe-detail-actions"><button type="button" disabled={busyId === selected.recipe.id} onClick={() => toggleFavorite(selected.recipe)}>{selected.recipe.isFavorite ? '♥ Đã yêu thích' : '♡ Yêu thích'}</button><button type="button" disabled={busyId === selected.recipe.id} onClick={() => removeRecipe(selected.recipe)}>Xóa công thức</button></div>}
             <Link className="recipe-detail-pantry" to="/pantry" onClick={() => setSelected(null)}>Kiểm tra tủ đồ <span aria-hidden="true">→</span></Link>
