@@ -1,6 +1,8 @@
 ﻿
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ingredientApi } from '@/features/pantry/api/pantryApi'
+import { getLowStockItems } from '@/features/pantry/utils/lowStock'
 import { useAuth } from '@/shared/auth/authContextValue'
 import { AppPage } from '@/shared/components/AppPage'
 import { usePageTitle } from '@/shared/hooks/usePageTitle'
@@ -243,11 +245,23 @@ export function HomePage() {
 
   const [showNotifications, setShowNotifications] =
     useState(false)
+  const [lowStockCount, setLowStockCount] = useState<number | null>(null)
+  const [lowStockLoading, setLowStockLoading] = useState(true)
 
   const [failedAvatarUrl, setFailedAvatarUrl] =
     useState<string | null>(null)
 
   usePageTitle('Trang chủ')
+
+  useEffect(() => {
+    if (!user) return
+    let active = true
+    ingredientApi.list()
+      .then((items) => { if (active) setLowStockCount(getLowStockItems(items).length) })
+      .catch(() => { if (active) setLowStockCount(null) })
+      .finally(() => { if (active) setLowStockLoading(false) })
+    return () => { active = false }
+  }, [user])
 
   if (!user) return null
 
@@ -301,7 +315,7 @@ export function HomePage() {
           <button
             type="button"
             className="home-bell"
-            aria-label="Thông báo"
+            aria-label={lowStockCount ? `Thông báo: ${lowStockCount} nguyên liệu gần hết` : 'Thông báo'}
             aria-expanded={showNotifications}
             aria-controls="home-notifications"
             onClick={() =>
@@ -313,6 +327,7 @@ export function HomePage() {
               width={20}
               height={20}
             />
+            {Boolean(lowStockCount) && <span className="home-bell-dot" aria-hidden="true" />}
           </button>
         </header>
 
@@ -323,9 +338,10 @@ export function HomePage() {
           aria-label="Thông báo"
         >
           <h3>Thông báo</h3>
-          <p>
-            Chức năng thông báo đang được phát triển.
-          </p>
+          {lowStockLoading ? <p>Đang kiểm tra tủ đồ…</p>
+            : lowStockCount === null ? <p>Chưa tải được dữ liệu tủ đồ.</p>
+            : lowStockCount > 0 ? <><p>{lowStockCount} nguyên liệu gần hết. Kiểm tra lượng còn và thêm vào danh sách mua.</p><Link to="/pantry">Xem trong Tủ đồ →</Link></>
+              : <p>Chưa có nguyên liệu nào gần hết.</p>}
         </section>
 
         <Link to="/scan" className="scan-cta">
