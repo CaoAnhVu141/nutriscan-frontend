@@ -35,6 +35,7 @@ export interface RecipeSuggestion {
   matchScore: number
   missingIngredients: string[]
   unknownIngredients?: string[]
+  expiringIngredientsUsed?: string[]
   ingredientAvailability?: IngredientAvailability[]
   canCook?: boolean
   dislikedUsed: string[]

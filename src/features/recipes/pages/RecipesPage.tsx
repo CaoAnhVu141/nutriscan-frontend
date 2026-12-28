@@ -361,7 +361,7 @@ export function RecipesPage() {
             return (
             <button className="recipe-card" key={recipe.id} type="button" onClick={() => openSavedRecipe(recipe)}>
               <span className="recipe-card-art" aria-hidden="true"><RecipeIcon width={36} height={36} /></span>
-              <span className="recipe-card-copy"><span className="recipe-card-meta">{(recipe.prepMinutes ?? 0) + (recipe.cookMinutes ?? 0)} phút · {recipe.servings} khẩu phần{recipe.isFavorite ? ' · ♥ Yêu thích' : ''}</span><strong>{recipe.title}</strong><span>{recipe.description}</span><span className="recipe-match" data-status={suggestionTone(recipe)}>{suggestionLabel(recipe)}</span></span>
+              <span className="recipe-card-copy"><span className="recipe-card-meta">{(recipe.prepMinutes ?? 0) + (recipe.cookMinutes ?? 0)} phút · {recipe.servings} khẩu phần{recipe.isFavorite ? ' · ♥ Yêu thích' : ''}</span><strong>{recipe.title}</strong><span>{recipe.description}</span>{generatedById.get(recipe.id)?.expiringIngredientsUsed?.length ? <span className="recipe-expiring">Dùng trước: {generatedById.get(recipe.id)?.expiringIngredientsUsed?.join(', ')}</span> : null}<span className="recipe-match" data-status={suggestionTone(recipe)}>{suggestionLabel(recipe)}</span></span>
               <span className="recipe-card-arrow" aria-hidden="true">→</span>
             </button>
           )}))}

@@ -196,6 +196,19 @@
   font-size: 12px;
 }
 
+.pantry-low-stock { margin: 0 0 16px; padding: 14px; border: 1px solid #e6d9af; border-radius: 16px; background: #fffaf0; }
+.pantry-low-stock h2 { margin: 0; color: #704d12; font-size: 15px; }
+.pantry-low-stock > p { margin: 5px 0 10px; color: #765f38; font-size: 12px; line-height: 1.45; }
+.pantry-low-stock-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid #eee3c9; }
+.pantry-low-stock-row span { min-width: 0; }
+.pantry-low-stock-row strong, .pantry-low-stock-row small { display: block; }
+.pantry-low-stock-row strong { color: var(--color-heading); font-size: 13px; }
+.pantry-low-stock-row small { margin-top: 3px; color: var(--color-text-muted); font-size: 11px; line-height: 1.4; }
+.pantry-low-stock-row button { flex: none; min-height: 36px; padding: 0 10px; border: 1px solid #b8d3bb; border-radius: 9px; background: white; color: #176633; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.pantry-low-stock-row button:disabled { opacity: .55; cursor: wait; }
+.pantry-low-stock-row button:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }
+.pantry-low-stock .pantry-low-stock-notice { margin-bottom: 0; color: #176633; }
+
 .pantry-list {
   display: flex;
   flex-direction: column;

@@ -29,6 +29,7 @@ import {
   TrashIcon,
 } from '../components/PantryIcons'
 import { PlusIcon } from '@/shared/components/Icons'
+import { convertQuantity, getLowStockItems, type LowStockItem } from '../utils/lowStock'
 import './PantryPage.css'
 
 type Tab = 'ingredients' | 'tools' | 'shopping'
@@ -125,6 +126,7 @@ export function PantryPage() {
   const [categoryFilter, setCategoryFilter] = useState<IngredientCategory | 'all'>('all')
   const [reload, setReload] = useState(0)
   const [confirming, setConfirming] = useState<Item | null>(null)
+  const [lowStockNotice, setLowStockNotice] = useState('')
 
   usePageTitle('Tủ nguyên liệu')
 
@@ -159,6 +161,37 @@ export function PantryPage() {
 
   const expiredCount = summary?.expiredCount ?? ingredients.filter(item => freshness(item.expiryDate) === 'expired').length
   const expiringSoonCount = summary?.expiringSoonCount ?? ingredients.filter(item => freshness(item.expiryDate) === 'expiring_soon').length
+  const lowStockItems = getLowStockItems(ingredients)
+
+  async function addLowStockToShopping(item: LowStockItem) {
+    if (saving) return
+    setSaving(true)
+    setError('')
+    setLowStockNotice('')
+    try {
+      const normalizedName = item.name.trim().toLocaleLowerCase('vi-VN')
+      const existing = shopping.find((entry) => entry.status === 'pending'
+        && entry.name.trim().toLocaleLowerCase('vi-VN') === normalizedName
+        && convertQuantity(Number(entry.quantity), entry.unit, item.unit) !== null)
+      if (existing) {
+        const listed = convertQuantity(Number(existing.quantity), existing.unit, item.unit) ?? 0
+        if (listed < item.missing) {
+          const quantityInExistingUnit = convertQuantity(item.missing, item.unit, existing.unit) ?? item.missing
+          const updated = await shoppingItemApi.update(existing.id, { quantity: Math.ceil(quantityInExistingUnit * 1000) / 1000 })
+          setShopping((previous) => previous.map((entry) => entry.id === updated.id ? updated : entry))
+        }
+        setLowStockNotice(`${item.name} đã có trong danh sách Cần mua.`)
+      } else {
+        const created = await shoppingItemApi.create({ name: item.name, quantity: item.missing, unit: item.unit, status: 'pending' })
+        setShopping((previous) => [...previous, created])
+        setLowStockNotice(`Đã thêm ${item.name} vào danh sách Cần mua.`)
+      }
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setSaving(false)
+    }
+  }
 
   function refreshSummary() {
     setSummary(null)
@@ -391,6 +424,20 @@ export function PantryPage() {
               <span><strong>{expiringSoonCount} nguyên liệu sắp hết hạn</strong><small>{expiryFilter === 'expiring_soon' ? 'Đang xem · chạm để bỏ lọc' : `Trong ${EXPIRING_DAYS} ngày tới · chạm để xem`}</small></span>
             </button>}
           </div>
+        )}
+
+        {tab === 'ingredients' && !loading && lowStockItems.length > 0 && (
+          <section className="pantry-low-stock" aria-label="Nhắc mua nguyên liệu gần hết">
+            <h2>{lowStockItems.length} nguyên liệu gần hết</h2>
+            <p>Nhắc khi còn dưới 100 g, 100 ml hoặc 2 đơn vị. Chỉ tính các lô còn hạn.</p>
+            {lowStockItems.map((item) => (
+              <div className="pantry-low-stock-row" key={`${item.name}-${item.unit}`}>
+                <span><strong>{item.name}</strong><small>Còn {item.available.toLocaleString('vi-VN')} {item.unit} · cần thêm {item.missing.toLocaleString('vi-VN')} {item.unit}</small></span>
+                <button type="button" disabled={saving} onClick={() => void addLowStockToShopping(item)}>Cần mua</button>
+              </div>
+            ))}
+            {lowStockNotice && <p className="pantry-low-stock-notice" role="status">{lowStockNotice}</p>}
+          </section>
         )}
 
         {error && !formOpen && (
