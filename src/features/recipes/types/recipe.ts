@@ -20,6 +20,10 @@ export interface SavedRecipe {
   prepMinutes: number | null
   cookMinutes: number | null
   isFavorite: boolean
+  caloriesPerServing?: string | number | null
+  proteinG?: string | number | null
+  carbsG?: string | number | null
+  fatG?: string | number | null
   ingredientAvailability?: IngredientAvailability[]
   canCook?: boolean
   ingredients: { id: number; name: string; quantity: string | number | null; unit: string | null; isAvailable: boolean; note: string | null }[]
@@ -44,4 +48,41 @@ export interface IngredientAvailability {
   availableQuantity: string | number | null
   missingQuantity: string | number | null
   unit: string | null
+}
+
+export interface RecipeCookIngredientRequest {
+  recipeIngredientId: number
+  quantity: string
+  unit: string
+}
+
+export interface RecipeCookRequest {
+  ingredients: RecipeCookIngredientRequest[]
+}
+
+export interface PantryDeduction {
+  pantryIngredientId: number
+  name: string
+  quantity: string | number
+  unit: string
+  expiryDate: string
+}
+
+export interface RecipeCookPreview {
+  recipeId: number
+  canCook: boolean
+  items: {
+    recipeIngredientId: number
+    name: string
+    requestedQuantity: string | number
+    unit: string
+    availableQuantity: string | number
+    missingQuantity: string | number
+    deductions: PantryDeduction[]
+  }[]
+}
+
+export interface RecipeCookResult {
+  recipe: SavedRecipe
+  deductions: PantryDeduction[]
 }

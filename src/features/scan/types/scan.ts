@@ -11,4 +11,5 @@ export type ScanRow = IngredientPayload & {
   confidence: number
   selected: boolean
   quantityDetected: boolean
+  manual?: boolean
 }
