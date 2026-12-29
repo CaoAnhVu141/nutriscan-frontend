@@ -2,6 +2,9 @@ import { ApiError, apiRequest } from '@/shared/api/httpClient'
 import type { ApiResponse } from '@/features/auth/types/auth'
 import type { CatalogRecipe, RecipeCookPreview, RecipeCookRequest, RecipeCookResult, RecipeSuggestion, SavedRecipe } from '../types/recipe'
 
+export interface CookingChatTurn { role: 'user' | 'assistant'; content: string }
+export interface CookingQuestion { stepNumber: number; servings: number; question: string; history: CookingChatTurn[] }
+
 function unwrap<T>(response: ApiResponse<T>): T {
   if (response.data == null) throw new ApiError('Máy chủ trả về dữ liệu rỗng. Vui lòng thử lại.')
   return response.data
@@ -22,6 +25,7 @@ export const recipeApi = {
   listSaved,
   get: async (id: number) => unwrap(await apiRequest<ApiResponse<SavedRecipe>>(`/recipes/${id}`)),
   previewServings: async (id: number, servings: number) => unwrap(await apiRequest<ApiResponse<SavedRecipe>>(`/recipes/${id}/servings-preview?servings=${servings}`)),
+  askCooking: async (id: number, body: CookingQuestion) => unwrap(await apiRequest<ApiResponse<{ answer: string }>>(`/recipes/${id}/ask`, { method: 'POST', body, timeoutMs: 90_000 })),
   generate: async (selectedIngredientIds: number[], servings = 2) => unwrap(await apiRequest<ApiResponse<RecipeSuggestion[]>>('/recipes/generate', {
     method: 'POST', body: { servings, recipeCount: 3, extraIngredients: [], selectedIngredientIds }, timeoutMs: 90_000,
   })),
