@@ -27,7 +27,14 @@ export interface SavedRecipe {
   ingredientAvailability?: IngredientAvailability[]
   canCook?: boolean
   ingredients: { id: number; name: string; quantity: string | number | null; unit: string | null; isAvailable: boolean; note: string | null }[]
-  steps: { id: number; stepNumber: number; instruction: string; durationMinutes: number | null }[]
+  steps: {
+    id: number
+    stepNumber: number
+    instruction: string
+    durationMinutes: number | null
+    ingredientUses?: { name: string; quantity: string | number; unit: string }[]
+    completionCue?: string | null
+  }[]
 }
 
 export interface RecipeSuggestion {

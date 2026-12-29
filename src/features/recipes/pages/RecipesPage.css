@@ -87,6 +87,14 @@
 .recipe-detail-body > .recipe-servings-note{margin:-10px 0 18px;color:var(--color-text-muted);font-size:.78rem;line-height:1.45}
 .recipe-expiring{color:#8c5a0d;font-size:.73rem;font-weight:750;line-height:1.35}
 
+.recipe-cooking-open { display: flex; width: 100%; min-height: 64px; align-items: center; justify-content: space-between; gap: 12px; margin: 20px 0 6px; padding: 12px 16px; border: 0; border-radius: 15px; background: var(--color-primary-dark); color: var(--color-white); font: inherit; text-align: left; cursor: pointer; }
+.recipe-cooking-open span:first-child { display: grid; gap: 3px; }
+.recipe-cooking-open strong { font-size: .9rem; }
+.recipe-cooking-open small { color: #e6f4e9; font-size: .75rem; font-weight: 600; }
+.recipe-cooking-open > span:last-child { font-size: 1.25rem; }
+.recipe-cooking-open:disabled { opacity: .55; cursor: not-allowed; }
+.recipe-cooking-open:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }
+
 .recipes-pantry-card {
   display: grid;
   gap: 15px;

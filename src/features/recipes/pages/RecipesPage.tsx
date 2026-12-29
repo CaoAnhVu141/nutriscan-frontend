@@ -11,6 +11,7 @@ import { RecipeMealLog } from '../components/RecipeMealLog'
 import { RecipeCookPanel } from '../components/RecipeCookPanel'
 import { RecipeServingsControl } from '../components/RecipeServingsControl'
 import { RecipeIngredientPicker } from '../components/RecipeIngredientPicker'
+import { RecipeCookingMode } from '../components/RecipeCookingMode'
 import type { CatalogRecipe, RecipeCategory, RecipeSuggestion, SavedRecipe } from '../types/recipe'
 import {
   formatQuantity,
@@ -66,6 +67,7 @@ export function RecipesPage() {
   const [servingsPreview, setServingsPreview] = useState<SavedRecipe | null>(null)
   const [servingsRefreshing, setServingsRefreshing] = useState(false)
   const [cookBusy, setCookBusy] = useState(false)
+  const [cookingOpen, setCookingOpen] = useState(false)
   const closeRef = useRef<HTMLButtonElement>(null)
   const detailRef = useRef<HTMLElement>(null)
 
@@ -123,6 +125,7 @@ export function RecipesPage() {
   }
 
   async function openSavedRecipe(recipe: SavedRecipe) {
+    setCookingOpen(false)
     setSelected({ kind: 'saved', recipe })
     setServingsPreview(null)
     setServingsRefreshing(false)
@@ -216,6 +219,7 @@ export function RecipesPage() {
     const opener = document.activeElement as HTMLElement | null
     closeRef.current?.focus()
     const onKeyDown = (event: KeyboardEvent) => {
+      if (!detailRef.current?.contains(event.target as Node)) return
       if (event.key === 'Escape') setSelected(null)
       if (event.key !== 'Tab') return
       const controls = detailRef.current?.querySelectorAll<HTMLElement>('button, a[href]')
@@ -459,6 +463,12 @@ export function RecipesPage() {
                 ingredients={(viewedSavedRecipe ?? selected.recipe).ingredientAvailability ?? []}
               />
             )}
+            {selected.kind === 'saved' && selected.recipe.steps.length > 0 && (
+              <button className="recipe-cooking-open" type="button" disabled={detailLoading === selected.recipe.id || servingsRefreshing} onClick={() => setCookingOpen(true)}>
+                <span><strong>Bắt đầu nấu từng bước</strong><small>Xem từng bước, định lượng và hẹn giờ</small></span>
+                <span aria-hidden="true">→</span>
+              </button>
+            )}
             <h3>Cách làm</h3>
             <ol className="recipe-steps">{selected.kind === 'catalog' ? selected.recipe.steps.map((step) => <li key={step}>{step}</li>) : [...selected.recipe.steps].sort((a, b) => a.stepNumber - b.stepNumber).map((step) => <li key={step.id}>{step.instruction}</li>)}</ol>
             {selected.kind === 'saved' && <RecipeCookPanel key={`${selected.recipe.id}-${viewedSavedRecipe?.servings ?? selected.recipe.servings}`} recipe={viewedSavedRecipe ?? selected.recipe} disabled={servingsRefreshing || cookBusy} cooked={cookFeedback === selected.recipe.id} onCooked={handleCooked} onBusyChange={setCookBusy} />}
@@ -470,6 +480,11 @@ export function RecipesPage() {
           </div>
         </section>
       </div>}
+      {cookingOpen && selected?.kind === 'saved' && <RecipeCookingMode
+        key={`${selected.recipe.id}-${viewedSavedRecipe?.servings ?? selected.recipe.servings}`}
+        recipe={viewedSavedRecipe ?? selected.recipe}
+        onClose={() => setCookingOpen(false)}
+      />}
     </AppPage>
   )
 }
