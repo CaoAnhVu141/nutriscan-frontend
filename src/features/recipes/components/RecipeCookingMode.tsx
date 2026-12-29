@@ -42,7 +42,7 @@ function clockLabel(seconds: number) {
   return `${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`
 }
 
-export function RecipeCookingMode({ recipe, onClose }: { recipe: SavedRecipe; onClose: () => void }) {
+export function RecipeCookingMode({ recipe, onClose, onFinish }: { recipe: SavedRecipe; onClose: () => void; onFinish: () => void }) {
   const steps = useMemo(() => [...recipe.steps].sort((a, b) => a.stepNumber - b.stepNumber), [recipe.steps])
   const [session, setSession] = useState<CookingSession>(() => loadSession(recipe))
   const [now, setNow] = useState(Date.now)
@@ -179,7 +179,7 @@ export function RecipeCookingMode({ recipe, onClose }: { recipe: SavedRecipe; on
 
   function finish() {
     try { sessionStorage.removeItem(sessionKey(recipe)) } catch { /* Không có dữ liệu để xoá. */ }
-    onClose()
+    onFinish()
   }
 
   if (!step) return null

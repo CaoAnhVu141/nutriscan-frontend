@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { recipeApi } from '../api/recipeApi'
 import type { RecipeCookPreview, RecipeCookRequest, SavedRecipe } from '../types/recipe'
 import { formatQuantity } from '../utils/availability'
@@ -27,13 +27,28 @@ function expiryLabel(value: string) {
   return `${day}/${month}/${year}`
 }
 
-export function RecipeCookPanel({ recipe, disabled, cooked, onCooked, onBusyChange }: { recipe: SavedRecipe; disabled: boolean; cooked: boolean; onCooked: (updated: SavedRecipe) => void; onBusyChange: (busy: boolean) => void }) {
+export function RecipeCookPanel({ recipe, disabled, cooked, reviewSignal, onReviewOpened, onCooked, onBusyChange }: { recipe: SavedRecipe; disabled: boolean; cooked: boolean; reviewSignal: number; onReviewOpened: () => void; onCooked: (updated: SavedRecipe) => void; onBusyChange: (busy: boolean) => void }) {
   const [open, setOpen] = useState(false)
+  const panelRef = useRef<HTMLElement>(null)
+  const handledReviewSignal = useRef(0)
   const [drafts, setDrafts] = useState<Draft[]>(() => makeDrafts(recipe))
   const [preview, setPreview] = useState<RecipeCookPreview | null>(null)
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (reviewSignal === 0 || handledReviewSignal.current === reviewSignal) return
+    handledReviewSignal.current = reviewSignal
+    queueMicrotask(() => {
+      setDrafts(makeDrafts(recipe))
+      setPreview(null)
+      setError('')
+      setOpen(true)
+      onReviewOpened()
+      requestAnimationFrame(() => panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    })
+  }, [reviewSignal, recipe, onReviewOpened])
 
   function openReview() {
     setDrafts(makeDrafts(recipe))
@@ -105,7 +120,7 @@ export function RecipeCookPanel({ recipe, disabled, cooked, onCooked, onBusyChan
   }
 
   return (
-    <section className="recipe-cook" aria-label="Xác nhận nấu và trừ nguyên liệu">
+    <section ref={panelRef} className="recipe-cook" aria-label="Xác nhận nấu và trừ nguyên liệu">
       {!open && <button className="recipe-cook-open" type="button" disabled={disabled} onClick={openReview}>{cooked ? 'Nấu thêm lần nữa' : 'Đã nấu · trừ nguyên liệu'}</button>}
       {open && <div className="recipe-cook-review">
         <h3>Xác nhận lượng đã dùng</h3>

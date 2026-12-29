@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ingredientApi } from '@/features/pantry/api/pantryApi'
 import type { Ingredient } from '@/features/pantry/types/pantry'
@@ -12,6 +12,7 @@ import { RecipeCookPanel } from '../components/RecipeCookPanel'
 import { RecipeServingsControl } from '../components/RecipeServingsControl'
 import { RecipeIngredientPicker } from '../components/RecipeIngredientPicker'
 import { RecipeCookingMode } from '../components/RecipeCookingMode'
+import { PostCookMealPrompt } from '../components/PostCookMealPrompt'
 import type { CatalogRecipe, RecipeCategory, RecipeSuggestion, SavedRecipe } from '../types/recipe'
 import {
   formatQuantity,
@@ -67,6 +68,9 @@ export function RecipesPage() {
   const [servingsRefreshing, setServingsRefreshing] = useState(false)
   const [cookBusy, setCookBusy] = useState(false)
   const [cookingOpen, setCookingOpen] = useState(false)
+  const [cookReviewSignal, setCookReviewSignal] = useState(0)
+  const [postCookRecipe, setPostCookRecipe] = useState<SavedRecipe | null>(null)
+  const closePostCookPrompt = useCallback(() => setPostCookRecipe(null), [])
   const closeRef = useRef<HTMLButtonElement>(null)
   const detailRef = useRef<HTMLElement>(null)
 
@@ -188,6 +192,7 @@ export function RecipesPage() {
       ? { kind: 'saved', recipe: updated }
       : current)
     setCookFeedback(updated.id)
+    setPostCookRecipe(updated)
     void ingredientApi.list().then((items) => { setIngredients(items); setPantryError(false) }).catch(() => setPantryError(true))
     if (scaledServings != null && scaledServings !== updated.servings) {
       setServingsRefreshing(true)
@@ -466,7 +471,7 @@ export function RecipesPage() {
             )}
             <h3>Cách làm</h3>
             <ol className="recipe-steps">{selected.kind === 'catalog' ? selected.recipe.steps.map((step) => <li key={step}>{step}</li>) : [...selected.recipe.steps].sort((a, b) => a.stepNumber - b.stepNumber).map((step) => <li key={step.id}>{step.instruction}</li>)}</ol>
-            {selected.kind === 'saved' && <RecipeCookPanel key={`${selected.recipe.id}-${viewedSavedRecipe?.servings ?? selected.recipe.servings}`} recipe={viewedSavedRecipe ?? selected.recipe} disabled={servingsRefreshing || cookBusy} cooked={cookFeedback === selected.recipe.id} onCooked={handleCooked} onBusyChange={setCookBusy} />}
+            {selected.kind === 'saved' && <RecipeCookPanel key={`${selected.recipe.id}-${viewedSavedRecipe?.servings ?? selected.recipe.servings}`} recipe={viewedSavedRecipe ?? selected.recipe} disabled={servingsRefreshing || cookBusy} cooked={cookFeedback === selected.recipe.id} reviewSignal={cookReviewSignal} onReviewOpened={() => setCookReviewSignal(0)} onCooked={handleCooked} onBusyChange={setCookBusy} />}
             {selected.kind === 'saved' && cookFeedback === selected.recipe.id && <p className="recipe-cook-success" role="status">Đã trừ nguyên liệu khỏi tủ. Bạn có thể kiểm tra lại trong Tủ đồ.</p>}
             <RecipeMealLog key={`${selected.kind}-${selected.recipe.id}`} recipe={selected.recipe} />
             {actionError && <p className="recipes-feedback" role="alert">{actionError}</p>}
@@ -479,7 +484,9 @@ export function RecipesPage() {
         key={`${selected.recipe.id}-${viewedSavedRecipe?.servings ?? selected.recipe.servings}`}
         recipe={viewedSavedRecipe ?? selected.recipe}
         onClose={() => setCookingOpen(false)}
+        onFinish={() => { setCookingOpen(false); setCookReviewSignal((current) => current + 1) }}
       />}
+      {postCookRecipe && <PostCookMealPrompt recipe={postCookRecipe} onClose={closePostCookPrompt} />}
     </AppPage>
   )
 }
