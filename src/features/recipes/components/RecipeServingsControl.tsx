@@ -9,7 +9,9 @@ interface Props {
 }
 
 export function RecipeServingsControl({ originalServings, shownServings, disabled, onApply }: Props) {
-  const [draft, setDraft] = useState(String(shownServings))
+  const [draftState, setDraftState] = useState({ forServings: shownServings, value: String(shownServings) })
+  const draft = draftState.forServings === shownServings ? draftState.value : String(shownServings)
+  const setDraft = (value: string) => setDraftState({ forServings: shownServings, value })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 

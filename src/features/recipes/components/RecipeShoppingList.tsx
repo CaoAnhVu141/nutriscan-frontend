@@ -47,24 +47,35 @@ interface Props {
 }
 
 export function RecipeShoppingList({ ingredients }: Props) {
-  const [drafts, setDrafts] = useState(() => createDrafts(ingredients))
+  const source = JSON.stringify(ingredients.map((item) => [item.name, item.status, item.requiredQuantity, item.missingQuantity, item.unit]))
+  const [draftState, setDraftState] = useState(() => ({ source, drafts: createDrafts(ingredients) }))
+  const drafts = draftState.source === source ? draftState.drafts : createDrafts(ingredients)
   const [pending, setPending] = useState<ShoppingItem[]>([])
-  const [reviewOpen, setReviewOpen] = useState(false)
+  const [reviewState, setReviewState] = useState({ source, open: false })
+  const reviewOpen = reviewState.source === source && reviewState.open
+  const setReviewOpen = (open: boolean) => setReviewState({ source, open })
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [feedbackSource, setFeedbackSource] = useState(source)
 
   if (drafts.length === 0) return null
 
   function updateDraft(index: number, patch: Partial<Draft>) {
-    setDrafts((current) => current.map((draft, position) => position === index ? { ...draft, ...patch } : draft))
+    setDraftState((current) => ({
+      source,
+      drafts: (current.source === source ? current.drafts : createDrafts(ingredients))
+        .map((draft, position) => position === index ? { ...draft, ...patch } : draft),
+    }))
+    setFeedbackSource(source)
     setError('')
     setSuccess('')
   }
 
   async function openReview() {
     setReviewOpen(true)
+    setFeedbackSource(source)
     setLoading(true)
     setError('')
     setSuccess('')
@@ -78,6 +89,7 @@ export function RecipeShoppingList({ ingredients }: Props) {
   }
 
   async function save() {
+    setFeedbackSource(source)
     const selected = drafts.filter((item) => item.selected)
     if (!selected.length) {
       setError('Hãy chọn ít nhất một nguyên liệu.')
@@ -167,8 +179,8 @@ export function RecipeShoppingList({ ingredients }: Props) {
           )}
         </div>
       )}
-      {error && <p className="recipe-shopping-error" role="alert">{error}</p>}
-      {success && <p className="recipe-shopping-success" role="status">{success} <Link to="/pantry?tab=shopping">Xem Cần mua →</Link></p>}
+      {feedbackSource === source && error && <p className="recipe-shopping-error" role="alert">{error}</p>}
+      {feedbackSource === source && success && <p className="recipe-shopping-success" role="status">{success} <Link to="/pantry?tab=shopping">Xem Cần mua →</Link></p>}
     </section>
   )
 }

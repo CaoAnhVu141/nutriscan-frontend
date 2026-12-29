@@ -62,7 +62,6 @@ export function RecipesPage() {
   const [selected, setSelected] = useState<{ kind: 'catalog'; recipe: CatalogRecipe } | { kind: 'saved'; recipe: SavedRecipe } | null>(null)
   const [detailLoading, setDetailLoading] = useState<number | null>(null)
   const [detailError, setDetailError] = useState<{ id: number; message: string } | null>(null)
-  const [cookRevision, setCookRevision] = useState(0)
   const [cookFeedback, setCookFeedback] = useState<number | null>(null)
   const [servingsPreview, setServingsPreview] = useState<SavedRecipe | null>(null)
   const [servingsRefreshing, setServingsRefreshing] = useState(false)
@@ -188,7 +187,6 @@ export function RecipesPage() {
     setSelected((current) => current?.kind === 'saved' && current.recipe.id === updated.id
       ? { kind: 'saved', recipe: updated }
       : current)
-    setCookRevision((current) => current + 1)
     setCookFeedback(updated.id)
     void ingredientApi.list().then((items) => { setIngredients(items); setPantryError(false) }).catch(() => setPantryError(true))
     if (scaledServings != null && scaledServings !== updated.servings) {
@@ -418,7 +416,7 @@ export function RecipesPage() {
             <div className="recipe-detail-stats"><span>{selected.kind === 'catalog' ? selected.recipe.minutes : (selected.recipe.prepMinutes ?? 0) + (selected.recipe.cookMinutes ?? 0)} phút</span><span>{viewedSavedRecipe?.servings ?? selected.recipe.servings} khẩu phần</span></div>
             {selected.kind === 'catalog' && <p className="recipe-servings-note">Món tham khảo chưa có định lượng nguyên liệu nên chưa thể tính lại khẩu phần.</p>}
             {selected.kind === 'saved' && <RecipeServingsControl
-              key={`${selected.recipe.id}-${viewedSavedRecipe?.servings ?? selected.recipe.servings}`}
+              key={selected.recipe.id}
               originalServings={selected.recipe.servings}
               shownServings={viewedSavedRecipe?.servings ?? selected.recipe.servings}
               disabled={detailLoading === selected.recipe.id || servingsRefreshing || cookBusy}
@@ -451,9 +449,7 @@ export function RecipesPage() {
             {((selected.kind === 'catalog' && !pantryLoading && !pantryError) ||
               (selected.kind === 'saved' && detailLoading !== selected.recipe.id && !servingsRefreshing && detailError?.id !== selected.recipe.id)) && (
               <RecipeShoppingList
-                key={selected.kind === 'catalog'
-                  ? `catalog-${selected.recipe.id}`
-                  : `saved-${selected.recipe.id}-${viewedSavedRecipe?.servings ?? selected.recipe.servings}-${cookRevision}`}
+                key={`${selected.kind}-${selected.recipe.id}`}
                 ingredients={selected.kind === 'catalog'
                   ? missingIngredients(selected.recipe, pantryNames).map((name) => ({
                     name, status: 'missing' as const, requiredQuantity: null,
