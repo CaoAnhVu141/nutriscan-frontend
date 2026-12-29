@@ -74,16 +74,20 @@ export function RecipeMealLog({ recipe }: { recipe: CatalogRecipe | SavedRecipe 
       {open && <form onSubmit={(event) => void submit(event)}>
         <strong>Ghi bữa ăn hôm nay</strong>
         <p>Chọn bữa và số khẩu phần bạn đã ăn.</p>
-        <div className="recipe-meal-log-fields">
-          <label>Loại bữa
-            <select value={mealType} disabled={saving} onChange={(event) => setMealType(event.target.value as MealType)}>
-              {MEAL_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-            </select>
-          </label>
-          <label>Khẩu phần đã ăn
-            <input type="number" inputMode="decimal" min="0.1" max="20" step="0.1" value={servings} disabled={saving} onChange={(event) => { setServings(event.target.value); setError('') }} />
-          </label>
-        </div>
+        <fieldset className="recipe-meal-type" disabled={saving}>
+          <legend>Loại bữa</legend>
+          <div className="recipe-meal-options">
+            {MEAL_TYPES.map((item) => (
+              <label key={item.value}>
+                <input type="radio" name="recipe-meal-type" value={item.value} checked={mealType === item.value} onChange={() => setMealType(item.value)} />
+                <span>{item.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <label className="recipe-meal-servings">Khẩu phần đã ăn
+          <input type="number" inputMode="decimal" min="0.1" max="20" step="0.1" value={servings} disabled={saving} onChange={(event) => { setServings(event.target.value); setError('') }} />
+        </label>
         {isSavedRecipe ? <p>{estimatedCalories == null ? 'Công thức chưa có ước tính calo; nhật ký sẽ ghi món này nhưng chưa tính calo.' : `Dự kiến ${estimatedCalories} kcal cho ${servings || '0'} khẩu phần.`}</p> : (
           <div className="recipe-meal-log-nutrition">
             <p>Món tham khảo chưa có dữ liệu dinh dưỡng. Nhập tổng lượng bạn đã ăn nếu biết; có thể để trống.</p>

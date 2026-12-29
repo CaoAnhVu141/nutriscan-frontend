@@ -1,2 +1,223 @@
-.recipe-meal-log{margin-top:20px}.recipe-meal-log-open{width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--color-primary-dark);border-radius:13px;background:#fff;color:var(--color-primary-dark);font:inherit;font-size:.86rem;font-weight:800;cursor:pointer}.recipe-meal-log form{padding:16px;border:1px solid var(--color-border);border-radius:16px;background:var(--color-surface-muted)}.recipe-meal-log form>strong{color:var(--color-heading);font-size:.95rem}.recipe-meal-log form>p{margin:7px 0 12px;color:var(--color-text-muted);font-size:.8rem;line-height:1.45}.recipe-meal-log-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}.recipe-meal-log-fields label{display:grid;gap:6px;min-width:0;color:var(--color-heading);font-size:.76rem;font-weight:800}.recipe-meal-log-fields input,.recipe-meal-log-fields select{width:100%;min-width:0;min-height:44px;padding:0 10px;border:1px solid var(--color-border-strong);border-radius:10px;background:#fff;color:var(--color-heading);font:inherit;font-size:.88rem}.recipe-meal-log form>small{display:block;color:var(--color-text-muted);font-size:.74rem;line-height:1.4}.recipe-meal-log form>.recipe-meal-log-error{color:var(--color-error-dark)}.recipe-meal-log-actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:16px}.recipe-meal-log-actions button{min-height:44px;padding:0 12px;border:0;border-radius:11px;font:inherit;font-size:.78rem;font-weight:800;cursor:pointer}.recipe-meal-log-actions button:first-child{background:var(--color-primary-dark);color:#fff}.recipe-meal-log-actions button:last-child{border:1px solid var(--color-border-strong);background:#fff;color:var(--color-heading)}.recipe-meal-log-actions button:disabled{opacity:.55;cursor:wait}.recipe-meal-log-success{margin:0;padding:13px;border-radius:13px;background:var(--color-primary-soft);color:var(--color-primary-dark);font-size:.83rem;line-height:1.45}.recipe-meal-log-success a{color:inherit;font-weight:800;text-underline-offset:2px}.recipe-meal-log-open:focus-visible,.recipe-meal-log-actions button:focus-visible,.recipe-meal-log-fields input:focus-visible,.recipe-meal-log-fields select:focus-visible{outline:3px solid var(--color-focus-ring);outline-offset:2px}
-.recipe-meal-log-nutrition{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.recipe-meal-log-nutrition p{grid-column:1/-1;margin:0;color:var(--color-text-muted);font-size:.79rem;line-height:1.45}.recipe-meal-log-nutrition label{display:grid;gap:5px;min-width:0;color:var(--color-heading);font-size:.74rem;font-weight:800}.recipe-meal-log-nutrition input{width:100%;min-width:0;min-height:44px;padding:0 10px;border:1px solid var(--color-border-strong);border-radius:10px;background:#fff;color:var(--color-heading);font:inherit;font-size:.88rem}
+.recipe-meal-log {
+  margin-top: 20px;
+}
+
+.recipe-meal-log-open {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-primary-dark);
+  border-radius: 13px;
+  background: var(--color-surface);
+  color: var(--color-primary-dark);
+  font: inherit;
+  font-size: .86rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.recipe-meal-log form {
+  padding: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface-muted);
+}
+
+.recipe-meal-log form > strong {
+  color: var(--color-heading);
+  font-size: .95rem;
+}
+
+.recipe-meal-log form > p {
+  margin: 7px 0 16px;
+  color: var(--color-text-muted);
+  font-size: .8rem;
+  line-height: 1.45;
+}
+
+.recipe-meal-type {
+  min-width: 0;
+  margin: 0 0 15px;
+  padding: 0;
+  border: 0;
+}
+
+.recipe-meal-type legend,
+.recipe-meal-servings {
+  color: var(--color-heading);
+  font-size: .8rem;
+  font-weight: 800;
+}
+
+.recipe-meal-type legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.recipe-meal-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.recipe-meal-options label {
+  position: relative;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.recipe-meal-options input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.recipe-meal-options span {
+  display: grid;
+  min-height: 46px;
+  place-items: center;
+  padding: 8px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: .88rem;
+  font-weight: 750;
+  text-align: center;
+  transition: background-color var(--motion-fast), border-color var(--motion-fast);
+}
+
+.recipe-meal-options input:checked + span {
+  border-color: var(--color-primary-dark);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  font-weight: 850;
+}
+
+.recipe-meal-options input:focus-visible + span {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.recipe-meal-options input:disabled + span {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.recipe-meal-servings {
+  display: grid;
+  gap: 7px;
+}
+
+.recipe-meal-servings input,
+.recipe-meal-log-nutrition input {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-heading);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.recipe-meal-log form > small {
+  display: block;
+  margin-top: 12px;
+  color: var(--color-text-muted);
+  font-size: .74rem;
+  line-height: 1.4;
+}
+
+.recipe-meal-log form > .recipe-meal-log-error {
+  color: var(--color-error-dark);
+}
+
+.recipe-meal-log-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.recipe-meal-log-actions button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 11px;
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.recipe-meal-log-actions button:first-child {
+  background: var(--color-primary-dark);
+  color: var(--color-white);
+}
+
+.recipe-meal-log-actions button:last-child {
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-heading);
+}
+
+.recipe-meal-log-actions button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+.recipe-meal-log-success {
+  margin: 0;
+  padding: 13px;
+  border-radius: 13px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  font-size: .83rem;
+  line-height: 1.45;
+}
+
+.recipe-meal-log-success a {
+  color: inherit;
+  font-weight: 800;
+  text-underline-offset: 2px;
+}
+
+.recipe-meal-log-nutrition {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 12px 0;
+}
+
+.recipe-meal-log-nutrition p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: .79rem;
+  line-height: 1.45;
+}
+
+.recipe-meal-log-nutrition label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: var(--color-heading);
+  font-size: .74rem;
+  font-weight: 800;
+}
+
+.recipe-meal-log-open:focus-visible,
+.recipe-meal-log-actions button:focus-visible,
+.recipe-meal-servings input:focus-visible,
+.recipe-meal-log-nutrition input:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recipe-meal-options span { transition: none; }
+}
