@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { CloseIcon } from '@/shared/components/Icons'
 import type { SavedRecipe } from '../types/recipe'
 import { formatQuantity } from '../utils/availability'
+import { recipeApi, type CookingChatTurn } from '../api/recipeApi'
 import './RecipeCookingMode.css'
 
 interface TimerState {
@@ -45,8 +46,18 @@ export function RecipeCookingMode({ recipe, onClose }: { recipe: SavedRecipe; on
   const steps = useMemo(() => [...recipe.steps].sort((a, b) => a.stepNumber - b.stepNumber), [recipe.steps])
   const [session, setSession] = useState<CookingSession>(() => loadSession(recipe))
   const [now, setNow] = useState(Date.now)
+  const [assistantOpen, setAssistantOpen] = useState(false)
+  const [chat, setChat] = useState<CookingChatTurn[]>([])
+  const [draft, setDraft] = useState('')
+  const [asking, setAsking] = useState(false)
+  const [askError, setAskError] = useState('')
   const dialogRef = useRef<HTMLElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
+  const askRef = useRef<HTMLTextAreaElement>(null)
+  const assistantCloseRef = useRef<HTMLButtonElement>(null)
+  const assistantTriggerRef = useRef<HTMLButtonElement>(null)
+  const assistantPanelRef = useRef<HTMLElement>(null)
+  const chatEndRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
   const step = steps[session.stepIndex]
   const durationMinutes = step?.durationMinutes ?? 0
@@ -89,6 +100,17 @@ export function RecipeCookingMode({ recipe, onClose }: { recipe: SavedRecipe; on
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
+      if (assistantOpen) {
+        if (event.key === 'Escape') { event.preventDefault(); setAssistantOpen(false); return }
+        if (event.key !== 'Tab') return
+        const controls = assistantPanelRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), textarea:not(:disabled)')
+        if (!controls?.length) return
+        const first = controls[0]
+        const last = controls[controls.length - 1]
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
+        return
+      }
       if (event.key === 'Escape') { event.preventDefault(); onClose(); return }
       if (event.key !== 'Tab') return
       const controls = dialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), summary, a[href]')
@@ -100,7 +122,35 @@ export function RecipeCookingMode({ recipe, onClose }: { recipe: SavedRecipe; on
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
+  }, [onClose, assistantOpen])
+
+  useEffect(() => {
+    if (assistantOpen) assistantCloseRef.current?.focus()
+    else if (assistantTriggerRef.current && document.activeElement === document.body) assistantTriggerRef.current.focus()
+  }, [assistantOpen])
+
+  useEffect(() => { chatEndRef.current?.scrollIntoView({ block: 'nearest' }) }, [chat, asking])
+
+  async function ask(question: string) {
+    const text = question.trim()
+    if (!text || asking || !step) return
+    const previous = chat.slice(-6)
+    const stepNumber = step.stepNumber
+    setAsking(true)
+    setAskError('')
+    setDraft('')
+    setChat((items) => [...items, { role: 'user', content: text }])
+    try {
+      const result = await recipeApi.askCooking(recipe.id, { stepNumber, servings: recipe.servings, question: text, history: previous })
+      setChat((items) => [...items, { role: 'assistant', content: result.answer }])
+    } catch (error) {
+      setAskError(error instanceof Error ? error.message : 'Chưa hỏi được AI. Vui lòng thử lại.')
+      setDraft(text)
+      setChat((items) => items.slice(0, -1))
+    } finally {
+      setAsking(false)
+    }
+  }
 
   function startTimer() {
     if (!step || durationMinutes <= 0) return
@@ -152,6 +202,7 @@ export function RecipeCookingMode({ recipe, onClose }: { recipe: SavedRecipe; on
             <span className="cooking-step-number" aria-hidden="true">{String(session.stepIndex + 1).padStart(2, '0')}</span>
             <p>{step.instruction}</p>
           </div>
+          <button ref={assistantTriggerRef} className="cooking-ask-trigger" type="button" onClick={() => setAssistantOpen(true)}><span aria-hidden="true">✦</span><span>Hỏi AI về bước này</span><span aria-hidden="true">→</span></button>
 
           <section className="cooking-section" aria-label="Nguyên liệu trong bước">
             <h3>Nguyên liệu cho bước này</h3>
@@ -187,6 +238,21 @@ export function RecipeCookingMode({ recipe, onClose }: { recipe: SavedRecipe; on
           <button type="button" className="cooking-previous" disabled={session.stepIndex === 0} onClick={() => changeStep(session.stepIndex - 1)}>Bước trước</button>
           <button type="button" className="cooking-next" onClick={session.stepIndex === steps.length - 1 ? finish : () => changeStep(session.stepIndex + 1)}>{session.stepIndex === steps.length - 1 ? 'Kết thúc hướng dẫn' : 'Xong bước này →'}</button>
         </footer>
+        {assistantOpen && <div className="cooking-assistant-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setAssistantOpen(false) }}>
+          <section className="cooking-assistant" ref={assistantPanelRef} role="dialog" aria-modal="true" aria-label="Hỏi AI khi nấu">
+            <header className="cooking-assistant-header"><div><span>✦ TRỢ LÝ NẤU ĂN</span><h3>Hỏi về bước {step.stepNumber}</h3><p>AI biết công thức {recipe.servings} khẩu phần và nguyên liệu đang có trong tủ.</p></div><button ref={assistantCloseRef} type="button" onClick={() => setAssistantOpen(false)} aria-label="Đóng trợ lý"><CloseIcon width={18} height={18} aria-hidden="true" /></button></header>
+            <div className="cooking-assistant-messages" aria-live="polite">
+              {chat.length === 0 && <div className="cooking-assistant-intro"><strong>Bạn đang vướng ở đâu?</strong><p>Hỏi về nguyên liệu thay thế, cách nêm nếm hoặc dấu hiệu hoàn thành bước này.</p><div className="cooking-assistant-suggestions"><button type="button" onClick={() => { setDraft('Không có nguyên liệu ở bước này thì thay bằng gì?'); askRef.current?.focus() }}>Thiếu nguyên liệu</button><button type="button" onClick={() => { setDraft('Làm sao biết bước này đã đạt?'); askRef.current?.focus() }}>Đã đạt chưa?</button></div></div>}
+              {chat.map((item, index) => <div key={index} className={`cooking-assistant-message cooking-assistant-message--${item.role}`}><span>{item.role === 'assistant' ? 'AI' : 'Bạn'}</span><p>{item.content}</p></div>)}
+              {asking && <p className="cooking-assistant-thinking" role="status">AI đang xem bước nấu và tủ đồ của bạn…</p>}
+              <div ref={chatEndRef} />
+            </div>
+            <form className="cooking-assistant-form" onSubmit={(event) => { event.preventDefault(); void ask(draft) }}>
+              {askError && <p className="cooking-assistant-error" role="alert">{askError}</p>}
+              <label htmlFor="cooking-assistant-question">Câu hỏi của bạn</label><div><textarea ref={askRef} id="cooking-assistant-question" rows={2} maxLength={500} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); void ask(draft) } }} placeholder="Ví dụ: Sốt bị mặn thì xử lý sao?" /><button type="submit" disabled={!draft.trim() || asking} aria-label="Gửi câu hỏi">↑</button></div>
+            </form>
+          </section>
+        </div>}
       </section>
     </div>,
     document.body,
