@@ -448,19 +448,18 @@ export function RecipesPage() {
                 </li>
               ))}
             </ul>
-            {selected.kind === 'catalog' && !pantryLoading && !pantryError && (
+            {((selected.kind === 'catalog' && !pantryLoading && !pantryError) ||
+              (selected.kind === 'saved' && detailLoading !== selected.recipe.id && !servingsRefreshing && detailError?.id !== selected.recipe.id)) && (
               <RecipeShoppingList
-                key={`catalog-${selected.recipe.id}`}
-                ingredients={missingIngredients(selected.recipe, pantryNames).map((name) => ({
-                  name, status: 'missing' as const, requiredQuantity: null,
-                  availableQuantity: null, missingQuantity: null, unit: null,
-                }))}
-              />
-            )}
-            {selected.kind === 'saved' && detailLoading !== selected.recipe.id && !servingsRefreshing && detailError?.id !== selected.recipe.id && (
-              <RecipeShoppingList
-                key={`saved-${selected.recipe.id}-${viewedSavedRecipe?.servings ?? selected.recipe.servings}-${cookRevision}`}
-                ingredients={(viewedSavedRecipe ?? selected.recipe).ingredientAvailability ?? []}
+                key={selected.kind === 'catalog'
+                  ? `catalog-${selected.recipe.id}`
+                  : `saved-${selected.recipe.id}-${viewedSavedRecipe?.servings ?? selected.recipe.servings}-${cookRevision}`}
+                ingredients={selected.kind === 'catalog'
+                  ? missingIngredients(selected.recipe, pantryNames).map((name) => ({
+                    name, status: 'missing' as const, requiredQuantity: null,
+                    availableQuantity: null, missingQuantity: null, unit: null,
+                  }))
+                  : (viewedSavedRecipe ?? selected.recipe).ingredientAvailability ?? []}
               />
             )}
             {selected.kind === 'saved' && selected.recipe.steps.length > 0 && (
