@@ -23,6 +23,7 @@ async function listSaved(): Promise<SavedRecipe[]> {
 export const recipeApi = {
   catalog: async () => unwrap(await apiRequest<ApiResponse<CatalogRecipe[]>>('/recipes/catalog', { auth: false })),
   listSaved,
+  listRecent: async () => unwrap(await apiRequest<ApiResponse<SavedRecipe[]>>('/recipes?offset=0&limit=3')),
   get: async (id: number) => unwrap(await apiRequest<ApiResponse<SavedRecipe>>(`/recipes/${id}`)),
   previewServings: async (id: number, servings: number) => unwrap(await apiRequest<ApiResponse<SavedRecipe>>(`/recipes/${id}/servings-preview?servings=${servings}`)),
   askCooking: async (id: number, body: CookingQuestion) => unwrap(await apiRequest<ApiResponse<{ answer: string }>>(`/recipes/${id}/ask`, { method: 'POST', body, timeoutMs: 90_000 })),
