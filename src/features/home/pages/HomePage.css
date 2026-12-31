@@ -180,10 +180,12 @@
 
 .home-nutrition,
 .home-suggestion-card {
+  position: relative;
   border: 1px solid var(--color-border);
   border-radius: 16px;
   background: var(--color-surface);
 }
+.home-suggestion-link{position:absolute;inset:0;border-radius:inherit}.home-suggestion-card:focus-within{outline:3px solid var(--color-focus-ring);outline-offset:2px}
 
 .home-nutrition {
   padding: 14px;

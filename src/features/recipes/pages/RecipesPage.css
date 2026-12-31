@@ -140,8 +140,45 @@
 .recipes-nutrition-context{display:grid;gap:4px;margin:0 0 15px;padding:12px 13px;border:1px solid #d9c6f2;border-radius:14px;background:#f5effd;color:#5f477c}.recipes-nutrition-context strong{color:#6840a0;font-size:.82rem}.recipes-nutrition-context span{color:var(--color-heading);font-size:.8rem;font-weight:800}.recipes-nutrition-context small{font-size:.72rem;line-height:1.4}
 .recipe-selection-toolbar{display:flex;align-items:center;gap:8px;margin:-7px 0 14px}.recipe-selection-toolbar button,.recipe-shopping-preview button{min-height:38px;padding:7px 11px;border:1px solid #6840a0;border-radius:11px;background:#f5effd;color:#6840a0;font:inherit;font-size:.75rem;font-weight:850}.recipe-selection-toolbar button:last-child,.recipe-shopping-preview button{background:#6840a0;color:#fff}.recipe-selection-toolbar span{color:var(--color-text-muted);font-size:.75rem}.recipe-selection-toolbar button:disabled{opacity:.5}.recipe-card.is-selected{border-color:#6840a0;box-shadow:0 0 0 2px #d9c6f2,var(--shadow-card)}.recipe-shopping-preview{margin:0 0 15px;padding:14px;border:1px solid #d9c6f2;border-radius:15px;background:#f5effd;color:#5f477c}.recipe-shopping-preview>strong{color:#6840a0;font-size:.84rem}.recipe-shopping-preview ul{display:grid;gap:5px;margin:10px 0;padding:0;list-style:none}.recipe-shopping-preview li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #e4d9f0;font-size:.78rem}.recipe-shopping-preview li span{display:grid;gap:2px}.recipe-shopping-preview li small{color:var(--color-text-muted);font-size:.66rem}.recipe-shopping-preview li b{color:var(--color-heading);white-space:nowrap}.recipe-shopping-preview p{font-size:.78rem}.recipe-shopping-preview button{width:100%;margin-top:8px}
 .recipes-natural-hints { display:flex; gap:7px; overflow-x:auto; padding-top:2px; }
-.recipes-natural-hints button { flex:none; min-height:32px; padding:6px 10px; border:1px solid #d9c6f2; border-radius:999px; background:#f5effd; color:#6840a0; font:inherit; font-size:.72rem; font-weight:800; }
-.recipes-natural-search { min-height:44px; border:1px solid #6840a0; border-radius:13px; background:#6840a0; color:#fff; font:inherit; font-size:.82rem; font-weight:850; cursor:pointer; }
+.recipes-natural-hints button { flex:none; min-height:32px; padding:6px 10px; border:1px solid var(--color-success-border); border-radius:999px; background:var(--color-primary-soft); color:var(--color-primary-dark); font:inherit; font-size:.72rem; font-weight:800; }
+.recipes-natural-search { min-height:44px; border:1px solid var(--color-primary-dark); border-radius:13px; background:var(--color-primary-dark); color:#fff; font:inherit; font-size:.82rem; font-weight:850; cursor:pointer; }
 .recipes-natural-search:disabled { opacity:.5; cursor:not-allowed; }
+
+/* Keep all recipe feedback surfaces on the NutriScan green palette. */
+.recipe-reason,
+.recipe-detail-reason,
+.recipes-nutrition-context,
+.recipe-shopping-preview,
+.recipe-comparison {
+  border-color: var(--color-success-border);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+}
+.recipe-reason b,
+.recipe-detail-reason strong,
+.recipes-nutrition-context strong,
+.recipe-shopping-preview > strong,
+.recipe-comparison > strong,
+.recipe-comparison-conclusion {
+  color: var(--color-primary-dark);
+}
+.recipe-selection-toolbar button,
+.recipe-shopping-preview button {
+  border-color: var(--color-primary-dark);
+  color: var(--color-primary-dark);
+  background: var(--color-primary-soft);
+}
+.recipe-selection-toolbar button:last-child,
+.recipe-shopping-preview button {
+  background: var(--color-primary-dark);
+  color: var(--color-white);
+}
+.recipe-card.is-selected {
+  border-color: var(--color-primary-dark);
+  box-shadow: 0 0 0 2px var(--color-success-border), var(--shadow-card);
+}
+.recipe-comparison-grid article {
+  border-color: var(--color-border);
+}
 .recipe-card-art{overflow:hidden}.recipe-card-art img{width:100%;height:100%;object-fit:cover;display:block}.recipe-detail-hero{overflow:hidden}.recipe-detail-hero img{width:100%;height:100%;min-height:148px;max-height:235px;object-fit:cover;display:block}
 .recipe-comparison{margin:0 0 15px;padding:14px;border:1px solid #d9c6f2;border-radius:15px;background:#f5effd;color:#5f477c}.recipe-comparison>strong{color:#6840a0;font-size:.84rem}.recipe-comparison-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.recipe-comparison-grid article{padding:10px;border:1px solid #e4d9f0;border-radius:12px;background:#fff}.recipe-comparison-grid h3{margin:0 0 8px;color:var(--color-heading);font-size:.8rem;line-height:1.3}.recipe-comparison-grid p{display:flex;justify-content:space-between;gap:7px;margin:6px 0;font-size:.69rem}.recipe-comparison-grid b{color:var(--color-heading);text-align:right}.recipe-comparison-conclusion{margin:11px 0 0;padding-top:10px;border-top:1px solid #e4d9f0;color:#6840a0;font-size:.76rem;font-weight:800;line-height:1.45}

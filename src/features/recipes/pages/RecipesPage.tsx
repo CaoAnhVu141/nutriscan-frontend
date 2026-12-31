@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ingredientApi } from '@/features/pantry/api/pantryApi'
 import type { Ingredient } from '@/features/pantry/types/pantry'
 import { AppPage } from '@/shared/components/AppPage'
@@ -58,6 +58,7 @@ function missingIngredients(recipe: CatalogRecipe, pantry: Set<string>) {
 }
 
 export function RecipesPage() {
+  const [searchParams] = useSearchParams()
   usePageTitle('Công thức')
   const [ingredients, setIngredients] = useState<Ingredient[]>([])
   const [pantryLoading, setPantryLoading] = useState(true)
@@ -95,6 +96,7 @@ export function RecipesPage() {
   const closePostCookPrompt = useCallback(() => setPostCookRecipe(null), [])
   const closeRef = useRef<HTMLButtonElement>(null)
   const detailRef = useRef<HTMLElement>(null)
+  const autoOpenedRecipeId = useRef<number | null>(null)
 
   useEffect(() => {
     let active = true
@@ -104,6 +106,16 @@ export function RecipesPage() {
       .finally(() => { if (active) setPantryLoading(false) })
     return () => { active = false }
   }, [])
+
+  useEffect(() => {
+    const recipeId = Number(searchParams.get('recipeId'))
+    if (!recipeId || savedLoading || autoOpenedRecipeId.current === recipeId) return
+    const recipe = saved.find((item) => item.id === recipeId) ?? generatedSuggestions.find((item) => item.recipe.id === recipeId)?.recipe
+    if (recipe) {
+      autoOpenedRecipeId.current = recipeId
+      void openSavedRecipe(recipe)
+    }
+  }, [searchParams, savedLoading, saved, generatedSuggestions])
 
   useEffect(() => {
     let active = true

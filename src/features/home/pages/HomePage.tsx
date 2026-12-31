@@ -189,11 +189,11 @@ function HomeNutrition({
 
 function HomeSuggestions({ recipes, catalog, loading, error }: { recipes: SavedRecipe[]; catalog: CatalogRecipe[]; loading: boolean; error: boolean }) {
   const cards = recipes.length ? recipes.map(recipe => ({
-    key: 'saved-' + recipe.id, title: recipe.title, servings: recipe.servings,
+    key: 'saved-' + recipe.id, href: `/recipes?recipeId=${recipe.id}`, title: recipe.title, servings: recipe.servings,
     minutes: (recipe.prepMinutes ?? 0) + (recipe.cookMinutes ?? 0),
     detail: recipe.caloriesPerServing == null ? 'Chưa có số liệu dinh dưỡng' : 'Ước tính ' + formatAmount(recipe.caloriesPerServing) + ' kcal/phần',
   })) : catalog.map(recipe => ({
-    key: 'catalog-' + recipe.id, title: recipe.name, servings: recipe.servings,
+    key: 'catalog-' + recipe.id, href: '/recipes', title: recipe.name, servings: recipe.servings,
     minutes: recipe.minutes, detail: 'Công thức tham khảo',
   }))
   return (
@@ -205,6 +205,7 @@ function HomeSuggestions({ recipes, catalog, loading, error }: { recipes: SavedR
       <ul className="home-suggestion-list">
         {cards.map(recipe => (
           <li key={recipe.key} className="home-suggestion-card home-tone-green">
+            <Link className="home-suggestion-link" to={recipe.href} aria-label={`Mở công thức ${recipe.title}`} />
             <div className="home-suggestion-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 14h18M5 14a7 7 0 0 1 14 0M6 17h12m-10 3h8M12 5V3" />
