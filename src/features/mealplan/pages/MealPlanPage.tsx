@@ -5,6 +5,7 @@ import { ArrowLeftIcon, RecipeIcon } from '@/shared/components/Icons'
 import { usePageTitle } from '@/shared/hooks/usePageTitle'
 import { MEAL_TYPES, MEAL_TYPE_LABEL } from '@/features/nutrition/constants/nutritionMeta'
 import { fetchCurrentUser } from '@/features/user/api/userApi'
+import { recipeApi } from '@/features/recipes/api/recipeApi'
 import { shoppingItemApi } from '@/features/pantry/api/pantryApi'
 import type { MealType } from '@/features/nutrition/types/nutrition'
 import { mealPlanApi } from '../api/mealPlanApi'
@@ -64,11 +65,15 @@ export function MealPlanPage() {
   const [candidateRecipes, setCandidateRecipes] = useState<{ id: number; title: string }[]>([])
   const [candidateLoading, setCandidateLoading] = useState(false)
   const [prepPlanOpen, setPrepPlanOpen] = useState(false)
+  const [savedRecipeIds, setSavedRecipeIds] = useState<Set<number>>(() => new Set())
 
   useEffect(() => {
     let active = true
-    Promise.allSettled([mealPlanApi.latest(), fetchCurrentUser()]).then(([planResult, userResult]) => {
+    Promise.allSettled([mealPlanApi.latest(), fetchCurrentUser(), recipeApi.listSaved()]).then(([planResult, userResult, recipesResult]) => {
       if (!active) return
+      if (recipesResult.status === 'fulfilled') {
+        setSavedRecipeIds(new Set(recipesResult.value.filter((recipe) => recipe.isFavorite).map((recipe) => recipe.id)))
+      }
       if (planResult.status === 'fulfilled') {
         setPlan(planResult.value)
         if (planResult.value) {
@@ -151,6 +156,19 @@ export function MealPlanPage() {
     finally { setCandidateLoading(false) }
   }
 
+  async function saveMealRecipe(meal: PlannedMeal) {
+    if (meal.recipeId == null || busy || savedRecipeIds.has(meal.recipeId)) return
+    setBusy(true); setError(''); setNotice('')
+    try {
+      const recipe = await recipeApi.get(meal.recipeId)
+      if (!recipe.isFavorite) await recipeApi.toggleFavorite(recipe.id)
+      setSavedRecipeIds((current) => new Set(current).add(recipe.id))
+      setNotice(`Đã lưu “${meal.title}” vào Công thức → Món đã lưu.`)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Không lưu được món ăn.')
+    } finally { setBusy(false) }
+  }
+
   async function addShopping() {
     if (!plan || busy || knownShopping.length === 0) return
     setBusy(true); setError(''); setNotice('')
@@ -220,7 +238,7 @@ export function MealPlanPage() {
               <div className="meal-plan-card-top"><span>{MEAL_TYPE_LABEL[meal.mealType]}</span><span className="meal-plan-status" data-status={meal.availability}>{statusText(meal)}</span></div>
               <div className="meal-plan-card-main"><span className="meal-plan-card-icon" aria-hidden="true"><RecipeIcon width={25} height={25} /></span><div><h3>{meal.title}</h3><p>{meal.minutes != null ? `${meal.minutes} phút` : 'Chưa rõ thời gian'} · {meal.servings} phần · {money(meal.estimatedCost)}</p></div></div>
               {meal.ingredients.length > 0 && <details className="meal-plan-ingredients"><summary>Xem nguyên liệu cho bữa này</summary><ul>{meal.ingredients.map((item, partIndex) => <li key={`${item.name}-${partIndex}`}><span>{item.name}</span><small data-status={item.status}>{item.status === 'enough' ? 'Đủ' : item.status === 'unknown' ? 'Cần kiểm tra' : `Thiếu ${amount(item.missingQuantity)} ${item.unit ?? ''}`}</small></li>)}</ul></details>}
-              <div className="meal-plan-card-actions"><button type="button" disabled={busy || meal.recipeId == null} onClick={() => void updateMeal(index, { locked: !meal.locked })}>{meal.locked ? 'Đã khóa' : 'Khóa món'}</button><button type="button" disabled={busy} onClick={() => void openSwap(index)}>Đổi món</button></div>
+              <div className="meal-plan-card-actions"><button type="button" disabled={busy || meal.recipeId == null || (meal.recipeId != null && savedRecipeIds.has(meal.recipeId))} onClick={() => void saveMealRecipe(meal)}>{meal.recipeId != null && savedRecipeIds.has(meal.recipeId) ? 'Đã lưu' : 'Lưu món'}</button><button type="button" disabled={busy} onClick={() => void openSwap(index)}>Đổi món</button></div>
               {swapIndex === index && <div className="meal-plan-swap"><div><strong>Chọn món thay thế</strong><button type="button" onClick={() => setSwapIndex(null)} aria-label="Đóng danh sách món">×</button></div>{candidateLoading ? <p>Đang tải món…</p> : candidateRecipes.filter((item) => item.id !== meal.recipeId).length === 0 ? <p>Chưa có món khác phù hợp với thực đơn này.</p> : <div className="meal-plan-swap-options">{candidateRecipes.filter((item) => item.id !== meal.recipeId).map((item) => <button key={item.id} type="button" disabled={busy} onClick={() => void updateMeal(index, { recipeId: item.id })}>{item.title}</button>)}</div>}</div>}
             </article>)}
           </section>
