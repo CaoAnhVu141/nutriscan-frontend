@@ -6,6 +6,7 @@ import type {
   MealLogPayload,
   MealLogUpdatePayload,
   WeeklyNutrition,
+  RecipeNutritionPreview,
 } from '@/features/nutrition/types/nutrition'
 
 /** Các endpoint dưới đây luôn kèm data; thiếu nghĩa là backend sai hợp đồng. */
@@ -30,6 +31,12 @@ export async function fetchWeeklyNutrition(endDate?: string) {
   return unwrap(
     await apiRequest<ApiResponse<WeeklyNutrition>>(`/nutrition/weekly${query}`),
   )
+}
+
+export async function fetchRecipeNutritionPreview(recipeId: number, servings: number) {
+  return unwrap(await apiRequest<ApiResponse<RecipeNutritionPreview>>(
+    `/nutrition/recipes/${recipeId}/preview?servings=${encodeURIComponent(servings)}`,
+  ))
 }
 
 /** POST /nutrition/logs — ghi một bữa ăn. */

@@ -126,6 +126,8 @@ export function NutritionPage() {
     return map
   }, [daily])
 
+  const mealsWithoutCalories = daily?.logs.filter((log) => log.caloriesKcal == null).length ?? 0
+
   const isFuture = logDate >= TODAY
 
   const openAdd = (mealType: MealType) => {
@@ -240,6 +242,8 @@ export function NutritionPage() {
                 <MacroBars daily={daily} />
               </div>
             </section>
+
+            {mealsWithoutCalories > 0 && <p className="nutrition-incomplete-note" role="status">Có {mealsWithoutCalories} món chưa rõ calo. Tổng hôm nay chưa tính các món này; bạn có thể bấm Sửa ở từng bữa để bổ sung.</p>}
 
             {weekly ? (
               <section className="nutrition-card">

@@ -2,7 +2,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { createMealLog } from '@/features/nutrition/api/nutritionApi'
-import { MEAL_TYPES, formatKcal } from '@/features/nutrition/constants/nutritionMeta'
+import { MEAL_TYPES } from '@/features/nutrition/constants/nutritionMeta'
+import { RecipeNutritionEditor } from '@/features/nutrition/components/RecipeNutritionEditor'
+import { nutritionPayload, useRecipeNutritionDraft } from '@/features/nutrition/hooks/useRecipeNutritionDraft'
 import type { MealType } from '@/features/nutrition/types/nutrition'
 import { CloseIcon } from '@/shared/components/Icons'
 import type { SavedRecipe } from '../types/recipe'
@@ -21,10 +23,7 @@ export function PostCookMealPrompt({ recipe, onClose }: { recipe: SavedRecipe; o
   const [error, setError] = useState('')
   const panelRef = useRef<HTMLElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
-  const caloriesPerServing = recipe.caloriesPerServing == null ? null : Number(recipe.caloriesPerServing)
-  const estimatedCalories = caloriesPerServing != null && Number.isFinite(caloriesPerServing)
-    ? caloriesPerServing * Number(servings)
-    : null
+  const nutrition = useRecipeNutritionDraft(recipe.id, servings, stage === 'form')
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null
@@ -55,16 +54,21 @@ export function PostCookMealPrompt({ recipe, onClose }: { recipe: SavedRecipe; o
 
   async function saveMeal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (saving) return
+    if (saving || nutrition.loading) return
     const eaten = Number(servings)
     if (!Number.isFinite(eaten) || eaten <= 0 || eaten > 20) {
       setError('Nhập khẩu phần đã ăn lớn hơn 0 và không quá 20.')
       return
     }
+    const values = nutritionPayload(nutrition.values)
+    if (!values) {
+      setError('Số liệu dinh dưỡng phải là số không âm, hoặc để trống nếu chưa rõ.')
+      return
+    }
     setSaving(true)
     setError('')
     try {
-      await createMealLog({ recipeId: recipe.id, displayName: recipe.title, mealType, servings: eaten, logDate: localToday() })
+      await createMealLog({ recipeId: recipe.id, displayName: recipe.title, mealType, servings: eaten, logDate: localToday(), ...values })
       setStage('saved')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Không ghi được bữa ăn. Vui lòng thử lại.')
@@ -91,9 +95,9 @@ export function PostCookMealPrompt({ recipe, onClose }: { recipe: SavedRecipe; o
           <select id="post-cook-type" value={mealType} disabled={saving} onChange={(event) => setMealType(event.target.value as MealType)}>{MEAL_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select>
           <label htmlFor="post-cook-servings">Số khẩu phần đã ăn</label>
           <input id="post-cook-servings" type="number" inputMode="decimal" min="0.1" max="20" step="0.1" value={servings} disabled={saving} onChange={(event) => { setServings(event.target.value); setError('') }} />
-          <p className="post-cook-estimate">{estimatedCalories == null ? 'Công thức chưa có dữ liệu calo; nhật ký vẫn ghi tên món.' : `Ước tính ${formatKcal(estimatedCalories)} kcal cho ${servings || '0'} khẩu phần.`}</p>
+          <RecipeNutritionEditor values={nutrition.values} preview={nutrition.preview} loading={nutrition.loading} error={nutrition.error} disabled={saving} onChange={nutrition.setValue} onRetry={nutrition.retry} />
           {error && <p className="post-cook-error" role="alert">{error}</p>}
-          <div className="post-cook-actions"><button type="submit" disabled={saving}>{saving ? 'Đang ghi…' : 'Ghi vào Dinh dưỡng'}</button><button type="button" disabled={saving} onClick={onClose}>Để sau</button></div>
+          <div className="post-cook-actions"><button type="submit" disabled={saving || nutrition.loading}>{saving ? 'Đang ghi…' : 'Ghi vào Dinh dưỡng'}</button><button type="button" disabled={saving} onClick={onClose}>Để sau</button></div>
         </form>}
         {stage === 'saved' && <>
           <span className="post-cook-eyebrow">ĐÃ GHI BỮA ĂN</span>

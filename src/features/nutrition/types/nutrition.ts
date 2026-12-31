@@ -50,6 +50,17 @@ export interface WeeklyNutrition {
   averageCalories: Decimalish
 }
 
+export interface RecipeNutritionPreview {
+  recipeId: number
+  servings: Decimalish
+  caloriesKcal: Decimalish | null
+  proteinG: Decimalish | null
+  carbsG: Decimalish | null
+  fatG: Decimalish | null
+  coveragePercent: number
+  skippedIngredients: string[]
+}
+
 /** Payload tạo một bản ghi bữa ăn. */
 export interface MealLogPayload {
   logDate?: string | null

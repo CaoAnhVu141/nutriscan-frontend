@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { createMealLog } from '@/features/nutrition/api/nutritionApi'
 import { MEAL_TYPES } from '@/features/nutrition/constants/nutritionMeta'
+import { RecipeNutritionEditor } from '@/features/nutrition/components/RecipeNutritionEditor'
+import { nutritionPayload, useRecipeNutritionDraft } from '@/features/nutrition/hooks/useRecipeNutritionDraft'
 import type { MealType } from '@/features/nutrition/types/nutrition'
 import type { CatalogRecipe, SavedRecipe } from '../types/recipe'
 import './RecipeMealLog.css'
@@ -23,15 +25,12 @@ export function RecipeMealLog({ recipe }: { recipe: CatalogRecipe | SavedRecipe 
   const recipeId = typeof recipe.id === 'number' ? recipe.id : undefined
   const isSavedRecipe = recipeId !== undefined
   const recipeName = 'title' in recipe ? recipe.title : recipe.name
-  const calories = 'caloriesPerServing' in recipe && recipe.caloriesPerServing != null ? Number(recipe.caloriesPerServing) : null
+  const estimate = useRecipeNutritionDraft(recipeId ?? null, servings, open && isSavedRecipe)
   const eaten = Number(servings)
-  const estimatedCalories = calories != null && Number.isFinite(calories) && Number.isFinite(eaten)
-    ? Math.round(calories * eaten)
-    : null
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (saving) return
+    if (saving || estimate.loading) return
     if (!Number.isFinite(eaten) || eaten <= 0 || eaten > 20) {
       setError('Nhập số khẩu phần đã ăn lớn hơn 0 và không quá 20.')
       return
@@ -48,12 +47,19 @@ export function RecipeMealLog({ recipe }: { recipe: CatalogRecipe | SavedRecipe 
         }
         nutrition[key] = raw ? Number(raw) : null
       }
+    } else {
+      const edited = nutritionPayload(estimate.values)
+      if (!edited) {
+        setError('Số liệu dinh dưỡng phải là số không âm, hoặc để trống nếu chưa rõ.')
+        return
+      }
+      Object.assign(nutrition, edited)
     }
     setSaving(true)
     setError('')
     try {
       await createMealLog({
-        ...(isSavedRecipe ? { recipeId } : nutrition),
+        ...(isSavedRecipe ? { recipeId, ...nutrition } : nutrition),
         mealType,
         servings: eaten,
         logDate: localToday(),
@@ -88,7 +94,7 @@ export function RecipeMealLog({ recipe }: { recipe: CatalogRecipe | SavedRecipe 
         <label className="recipe-meal-servings">Khẩu phần đã ăn
           <input type="number" inputMode="decimal" min="0.1" max="20" step="0.1" value={servings} disabled={saving} onChange={(event) => { setServings(event.target.value); setError('') }} />
         </label>
-        {isSavedRecipe ? <p>{estimatedCalories == null ? 'Công thức chưa có ước tính calo; nhật ký sẽ ghi món này nhưng chưa tính calo.' : `Dự kiến ${estimatedCalories} kcal cho ${servings || '0'} khẩu phần.`}</p> : (
+        {isSavedRecipe ? <RecipeNutritionEditor values={estimate.values} preview={estimate.preview} loading={estimate.loading} error={estimate.error} disabled={saving} onChange={estimate.setValue} onRetry={estimate.retry} /> : (
           <div className="recipe-meal-log-nutrition">
             <p>Món tham khảo chưa có dữ liệu dinh dưỡng. Nhập tổng lượng bạn đã ăn nếu biết; có thể để trống.</p>
             {([
@@ -102,7 +108,7 @@ export function RecipeMealLog({ recipe }: { recipe: CatalogRecipe | SavedRecipe 
         <small>Ghi nhật ký không trừ nguyên liệu trong tủ.</small>
         {error && <p className="recipe-meal-log-error" role="alert">{error}</p>}
         <div className="recipe-meal-log-actions">
-          <button type="submit" disabled={saving}>{saving ? 'Đang ghi…' : 'Xác nhận ghi bữa ăn'}</button>
+          <button type="submit" disabled={saving || estimate.loading}>{saving ? 'Đang ghi…' : 'Xác nhận ghi bữa ăn'}</button>
           <button type="button" disabled={saving} onClick={() => { setOpen(false); setError('') }}>Huỷ</button>
         </div>
       </form>}
