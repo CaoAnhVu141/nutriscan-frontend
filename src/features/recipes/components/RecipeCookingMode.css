@@ -48,6 +48,8 @@
 .cooking-ai-actions { display: grid; gap: 8px; }
 .cooking-adjust-trigger { display:flex; align-items:center; gap:9px; width:100%; min-height:44px; padding:0 15px; border:1px solid #d9c6f2; border-radius:14px; background:#f5effd; color:#6840a0; font:inherit; font-size:.82rem; font-weight:850; cursor:pointer; }
 .cooking-adjust-trigger span:first-child { display:grid; width:23px; height:23px; place-items:center; border-radius:8px; background:#e7d8f8; font-weight:900; }
+.cooking-photo-trigger { display:flex; align-items:center; gap:9px; width:100%; min-height:44px; padding:0 15px; border:1px solid #b8a2d7; border-radius:14px; background:#fff; color:#6840a0; font:inherit; font-size:.82rem; font-weight:850; cursor:pointer; }
+.cooking-photo-trigger span:first-child { display:grid; width:23px; height:23px; place-items:center; border-radius:8px; background:#f0e7fb; font-weight:900; }
 
 .cooking-section, .cooking-cue, .cooking-timer { margin-top: 14px; padding: 17px 18px; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); box-shadow: var(--shadow-card); }
 .cooking-section h3, .cooking-cue h3, .cooking-timer h3 { margin: 0 0 8px; color: var(--color-heading); font-size: .95rem; }

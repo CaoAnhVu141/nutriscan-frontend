@@ -5,6 +5,7 @@ import type { SavedRecipe } from '../types/recipe'
 import { formatQuantity } from '../utils/availability'
 import { recipeApi, type CookingChatTurn, type RecipeAdjustmentResult } from '../api/recipeApi'
 import { RecipeAdjustmentSheet } from './RecipeAdjustmentSheet'
+import { RecipeStepPhotoSheet } from './RecipeStepPhotoSheet'
 import './RecipeCookingMode.css'
 
 interface TimerState {
@@ -46,6 +47,7 @@ function clockLabel(seconds: number) {
 export function RecipeCookingMode({ recipe, onClose, onFinish }: { recipe: SavedRecipe; onClose: () => void; onFinish: () => void }) {
   const [adjustedSteps, setAdjustedSteps] = useState<SavedRecipe['steps'] | null>(null)
   const [adjustmentOpen, setAdjustmentOpen] = useState(false)
+  const [stepPhotoOpen, setStepPhotoOpen] = useState(false)
   const activeRecipe = useMemo(() => adjustedSteps ? { ...recipe, steps: adjustedSteps } : recipe, [adjustedSteps, recipe])
   const steps = useMemo(() => [...activeRecipe.steps].sort((a, b) => a.stepNumber - b.stepNumber), [activeRecipe.steps])
   const [session, setSession] = useState<CookingSession>(() => loadSession(recipe))
@@ -220,7 +222,7 @@ export function RecipeCookingMode({ recipe, onClose, onFinish }: { recipe: Saved
             <span className="cooking-step-number" aria-hidden="true">{String(session.stepIndex + 1).padStart(2, '0')}</span>
             <p>{step.instruction}</p>
           </div>
-          <div className="cooking-ai-actions"><button ref={assistantTriggerRef} className="cooking-ask-trigger" type="button" onClick={() => setAssistantOpen(true)}><span aria-hidden="true">✦</span><span>Hỏi AI về bước này</span><span aria-hidden="true">→</span></button><button className="cooking-adjust-trigger" type="button" onClick={() => setAdjustmentOpen(true)}><span aria-hidden="true">↗</span><span>Điều chỉnh công thức</span></button></div>
+          <div className="cooking-ai-actions"><button ref={assistantTriggerRef} className="cooking-ask-trigger" type="button" onClick={() => setAssistantOpen(true)}><span aria-hidden="true">✦</span><span>Hỏi AI về bước này</span><span aria-hidden="true">→</span></button><button className="cooking-adjust-trigger" type="button" onClick={() => setAdjustmentOpen(true)}><span aria-hidden="true">↗</span><span>Điều chỉnh công thức</span></button><button className="cooking-photo-trigger" type="button" onClick={() => setStepPhotoOpen(true)}><span aria-hidden="true">▣</span><span>Kiểm tra món bằng ảnh</span></button></div>
 
           <section className="cooking-section" aria-label="Nguyên liệu trong bước">
             <h3>Nguyên liệu cho bước này</h3>
@@ -272,6 +274,7 @@ export function RecipeCookingMode({ recipe, onClose, onFinish }: { recipe: Saved
           </section>
         </div>}
         {adjustmentOpen && <RecipeAdjustmentSheet recipe={activeRecipe} onClose={() => setAdjustmentOpen(false)} onApply={applyAdjustment} />}
+        {stepPhotoOpen && <RecipeStepPhotoSheet recipe={activeRecipe} stepNumber={step.stepNumber} onClose={() => setStepPhotoOpen(false)} />}
       </section>
     </div>,
     document.body,
