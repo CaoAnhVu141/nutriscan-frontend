@@ -128,6 +128,26 @@ export function RecipesPage() {
     }
   }
 
+  async function searchNaturally() {
+    const intent = query.trim()
+    if (!intent) return
+    if (selectedPantryIds.length === 0) {
+      setActionError('Hãy thêm nguyên liệu còn hạn vào tủ trước khi tìm món bằng AI.')
+      return
+    }
+    setActionError(''); setGenerating(true)
+    try {
+      const suggestions = (await recipeApi.generate(selectedPantryIds, 2, intent)).map((item) => ({
+        ...item,
+        recipe: { ...item.recipe, ingredientAvailability: item.recipe.ingredientAvailability ?? item.ingredientAvailability, canCook: item.recipe.canCook ?? item.canCook },
+      }))
+      setGeneratedSuggestions((current) => [...suggestions, ...current.filter((item) => !suggestions.some((next) => next.recipe.id === item.recipe.id))])
+      setTab('saved')
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Không thể tìm món bằng AI. Vui lòng thử lại.')
+    } finally { setGenerating(false) }
+  }
+
   async function openSavedRecipe(recipe: SavedRecipe) {
     setCookingOpen(false)
     setSelected({ kind: 'saved', recipe })
@@ -351,11 +371,13 @@ export function RecipesPage() {
         </div>
 
         <div className="recipes-search">
-          <label htmlFor="recipe-search">Tìm món hoặc nguyên liệu</label>
+          <label htmlFor="recipe-search">Tìm món theo nhu cầu</label>
           <div className="recipes-search-field">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
-            <input id="recipe-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ví dụ: trứng, bí đỏ…" />
+            <input id="recipe-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ví dụ: món nóng, ít dầu, ăn tối nhẹ bụng…" />
           </div>
+          <div className="recipes-natural-hints" aria-label="Gợi ý tìm kiếm"><button type="button" onClick={() => setQuery('món nóng, ít dầu, ăn tối nhẹ bụng')}>Ít dầu · nhẹ bụng</button><button type="button" onClick={() => setQuery('món nhanh dưới 15 phút')}>Nấu nhanh 15 phút</button></div>
+          <button className="recipes-natural-search" type="button" disabled={!query.trim() || generating || pantryLoading || pantryError} onClick={() => void searchNaturally()}>{generating ? 'AI đang tìm món…' : '✦ Tìm bằng AI'}</button>
         </div>
 
         {tab === 'catalog' && <div className="recipes-filters" role="group" aria-label="Lọc công thức">
