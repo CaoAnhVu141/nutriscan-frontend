@@ -2,6 +2,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ingredientApi } from '@/features/pantry/api/pantryApi'
+import { fetchDailyNutrition } from '@/features/nutrition/api/nutritionApi'
+import type { DailyNutrition, Decimalish } from '@/features/nutrition/types/nutrition'
+import { recipeApi } from '@/features/recipes/api/recipeApi'
+import type { CatalogRecipe, SavedRecipe } from '@/features/recipes/types/recipe'
 import { getLowStockItems } from '@/features/pantry/utils/lowStock'
 import { useAuth } from '@/shared/auth/authContextValue'
 import { AppPage } from '@/shared/components/AppPage'
@@ -42,37 +46,25 @@ function greetingFor(hour: number): string {
 }
 
 const macros = [
-  { name: 'Protein', tone: 'green' },
-  { name: 'Carbs', tone: 'blue' },
-  { name: 'Fat', tone: 'amber' },
-]
+  { name: 'Protein', key: 'proteinG', tone: 'green' },
+  { name: 'Carbs', key: 'carbsG', tone: 'blue' },
+  { name: 'Fat', key: 'fatG', tone: 'amber' },
+] as const
 
-// Dữ liệu minh họa, chờ API gợi ý món ăn.
-const suggestions = [
-  {
-    title: 'Canh bí đỏ thịt bằm',
-    details: '320 kcal · 25 phút',
-    note: 'Món ăn minh họa',
-    tone: 'green',
-    icon: 'M3 14h18M5 14a7 7 0 0 1 14 0M6 17h12m-10 3h8M12 5V3',
-  },
-  {
-    title: 'Ức gà áp chảo sốt tiêu',
-    details: '410 kcal · 20 phút · 38 g protein',
-    note: 'Món ăn minh họa',
-    tone: 'amber',
-    icon: 'M4 9h12v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Zm12 1h2a2 2 0 0 1 0 4h-2M6 6V4m4 2V3m4 3V4',
-  },
-  {
-    title: 'Mì xào rau củ chay',
-    details: '290 kcal · 15 phút · dưới 30.000 đ',
-    note: 'Món ăn minh họa',
-    tone: 'blue',
-    icon: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM4 10h16m-8-6v16',
-  },
-]
+const numberFormat = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 })
 
-const numberFormat = new Intl.NumberFormat('vi-VN')
+function formatAmount(value: Decimalish | null | undefined): string {
+  if (value == null || !Number.isFinite(Number(value))) return '--'
+  return numberFormat.format(Number(value))
+}
+
+function localDate() {
+  const now = new Date()
+  return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-')
+}
+
+type HomeResult<T> = { key: string; data: T | null; error: boolean }
+type HomeRecipes = { saved: SavedRecipe[]; catalog: CatalogRecipe[] }
 
 function validCalorie(value: number | null | undefined): value is number {
   return (
@@ -85,17 +77,24 @@ function validCalorie(value: number | null | undefined): value is number {
 interface HomeNutritionProps {
   dailyCalorieGoal: number | null
   suggestedDailyCalorie: number | null
+  daily: DailyNutrition | null
+  loading: boolean
+  error: boolean
 }
 
 function HomeNutrition({
   dailyCalorieGoal,
   suggestedDailyCalorie,
+  daily, loading, error,
 }: HomeNutritionProps) {
-  const hasGoal = validCalorie(dailyCalorieGoal)
+  const goal = daily?.goalCalories ?? dailyCalorieGoal
+  const hasGoal = validCalorie(goal)
+  const consumed = Number(daily?.consumedCalories ?? 0)
+  const progress = hasGoal && Number.isFinite(consumed) ? Math.max(0, Math.min(100, consumed / goal * 100)) : 0
   const hasSuggestion = validCalorie(suggestedDailyCalorie)
 
   const goalText = hasGoal
-    ? numberFormat.format(dailyCalorieGoal)
+    ? numberFormat.format(goal)
     : '--'
 
   const date = new Intl.DateTimeFormat('vi-VN', {
@@ -128,43 +127,43 @@ function HomeNutrition({
               cy="40"
               r="34"
             />
+            {daily && hasGoal && <circle className="home-calories-progress" cx="40" cy="40" r="34" pathLength="100" strokeDasharray={String(progress) + ' 100'} transform="rotate(-90 40 40)" />}
           </svg>
 
           <div className="home-calories-value">
-            <strong>--</strong>
-            <span>/ {goalText} kcal</span>
+            <strong>{formatAmount(daily?.consumedCalories)}</strong>
+            <span>{hasGoal ? '/ ' + goalText + ' kcal' : 'kcal đã ghi'}</span>
           </div>
         </div>
 
         <ul className="home-macros">
-          {macros.map(({ name, tone }) => (
+          {macros.map(({ name, key, tone }) => (
             <li
               key={name}
               className={`home-tone-${tone}`}
             >
               <div className="home-macro-label">
                 <span>{name}</span>
-                <span>-- / -- g</span>
+                <span>{formatAmount(daily?.[key])} g</span>
               </div>
 
-              <progress
-                value={0}
-                max={100}
-                aria-hidden="true"
-              />
             </li>
           ))}
         </ul>
       </div>
 
       <div className="home-nutrition-status">
-        <p>Chưa có dữ liệu tiêu thụ hôm nay.</p>
+        {loading ? <p role="status">Đang tải dinh dưỡng…</p>
+          : error ? <p role="alert">Không tải được dinh dưỡng. Vui lòng tải lại trang.</p>
+          : <p>{daily?.logs.length ? 'Đã ghi ' + daily.logs.length + ' món hôm nay.' : 'Chưa ghi bữa ăn nào hôm nay.'}</p>}
+        {daily?.logs.some(log => log.caloriesKcal == null || log.proteinG == null || log.carbsG == null || log.fatG == null) && <p>Một số món chưa có đủ thông tin dinh dưỡng.</p>}
+        <p><Link to="/nutrition">Xem nhật ký dinh dưỡng →</Link></p>
 
         {hasGoal && (
           <p>
             Mục tiêu của bạn:{' '}
             <strong>
-              {numberFormat.format(dailyCalorieGoal)} kcal/ngày
+              {numberFormat.format(goal)} kcal/ngày
             </strong>
           </p>
         )}
@@ -188,60 +187,63 @@ function HomeNutrition({
   )
 }
 
-function HomeSuggestions() {
+function HomeSuggestions({ recipes, catalog, loading, error }: { recipes: SavedRecipe[]; catalog: CatalogRecipe[]; loading: boolean; error: boolean }) {
+  const cards = recipes.length ? recipes.map(recipe => ({
+    key: 'saved-' + recipe.id, title: recipe.title, servings: recipe.servings,
+    minutes: (recipe.prepMinutes ?? 0) + (recipe.cookMinutes ?? 0),
+    detail: recipe.caloriesPerServing == null ? 'Chưa có số liệu dinh dưỡng' : 'Ước tính ' + formatAmount(recipe.caloriesPerServing) + ' kcal/phần',
+  })) : catalog.map(recipe => ({
+    key: 'catalog-' + recipe.id, title: recipe.name, servings: recipe.servings,
+    minutes: recipe.minutes, detail: 'Công thức tham khảo',
+  }))
   return (
-    <section
-      className="home-suggestions"
-      aria-labelledby="home-suggestions-title"
-    >
-      <h2 id="home-suggestions-title">
-        Gợi ý cho bạn
-      </h2>
-
-      <p className="home-suggestions-summary">
-        Món ăn tham khảo · Chưa kết nối API gợi ý
-      </p>
-
+    <section className="home-suggestions" aria-labelledby="home-suggestions-title">
+      <h2 id="home-suggestions-title">Gợi ý cho bạn</h2>
+      {loading ? <p className="home-suggestions-summary" role="status">Đang tải công thức…</p>
+        : error ? <p className="home-suggestions-summary" role="alert">Không tải được công thức. Vui lòng thử lại.</p>
+        : <p className="home-suggestions-summary">{recipes.length ? 'Công thức đã lưu' : catalog.length ? 'Chưa có món đã lưu · Khám phá công thức trong thư viện' : 'Chưa có công thức đã lưu. Hãy thử tạo món từ tủ nguyên liệu!'}</p>}
       <ul className="home-suggestion-list">
-        {suggestions.map(
-          ({ title, details, note, tone, icon }) => (
-            <li
-              key={title}
-              className={`home-suggestion-card home-tone-${tone}`}
-            >
-              <div
-                className="home-suggestion-icon"
-                aria-hidden="true"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.7}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d={icon} />
-                </svg>
-              </div>
-
-              <div>
-                <h3>{title}</h3>
-                <p>{details}</p>
-                <span className="home-suggestion-note">
-                  {note}
-                </span>
-              </div>
-            </li>
-          ),
-        )}
+        {cards.map(recipe => (
+          <li key={recipe.key} className="home-suggestion-card home-tone-green">
+            <div className="home-suggestion-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 14h18M5 14a7 7 0 0 1 14 0M6 17h12m-10 3h8M12 5V3" />
+              </svg>
+            </div>
+            <div>
+              <h3>{recipe.title}</h3>
+              <p>{recipe.minutes > 0 ? recipe.minutes + ' phút · ' : ''}{recipe.servings} phần</p>
+              <span className="home-suggestion-note">{recipe.detail}</span>
+            </div>
+          </li>
+        ))}
       </ul>
+      <div className="home-nutrition-status">
+        <Link to="/recipes">Xem công thức và tạo gợi ý mới →</Link>
+      </div>
     </section>
   )
 }
 
 export function HomePage() {
   const { user } = useAuth()
+  const [nutritionResult, setNutritionResult] = useState<HomeResult<DailyNutrition> | null>(null)
+  const [recipeResult, setRecipeResult] = useState<HomeResult<HomeRecipes> | null>(null)
+  const today = localDate()
+  const homeKey = user ? user.email + ':' + today : ''
+
+  useEffect(() => {
+    if (!homeKey) return
+    let active = true
+    fetchDailyNutrition(today)
+      .then(data => { if (active) setNutritionResult({ key: homeKey, data, error: false }) })
+      .catch(() => { if (active) setNutritionResult({ key: homeKey, data: null, error: true }) })
+    recipeApi.listRecent()
+      .then(async saved => ({ saved, catalog: saved.length ? [] : await recipeApi.catalog().then(items => items.slice(0, 3)).catch(() => []) }))
+      .then(data => { if (active) setRecipeResult({ key: homeKey, data, error: false }) })
+      .catch(() => { if (active) setRecipeResult({ key: homeKey, data: null, error: true }) })
+    return () => { active = false }
+  }, [homeKey, today])
 
   const [showNotifications, setShowNotifications] =
     useState(false)
@@ -378,9 +380,12 @@ export function HomePage() {
           <HomeNutrition
             dailyCalorieGoal={dailyCalorieGoal}
             suggestedDailyCalorie={suggestedDailyCalorie}
+            daily={nutritionResult?.key === homeKey ? nutritionResult.data : null}
+            loading={nutritionResult?.key !== homeKey}
+            error={nutritionResult?.key === homeKey && nutritionResult.error}
           />
 
-          <HomeSuggestions />
+          <HomeSuggestions recipes={recipeResult?.key === homeKey ? recipeResult.data?.saved ?? [] : []} catalog={recipeResult?.key === homeKey ? recipeResult.data?.catalog ?? [] : []} loading={recipeResult?.key !== homeKey} error={recipeResult?.key === homeKey && recipeResult.error} />
         </div>
       </div>
 
