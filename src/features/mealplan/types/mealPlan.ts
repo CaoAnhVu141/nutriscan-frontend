@@ -48,3 +48,7 @@ export interface MealPlan extends MealPlanRequest {
   estimatedCost: string | number | null
   warnings: string[]
 }
+
+export type PrepPhase = 'wash' | 'cut' | 'marinate' | 'cook' | 'finish'
+export interface PrepPlanTask { id: string; phase: PrepPhase; title: string; instruction: string; minutes: number; mealTitles: string[]; parallelizable: boolean; timerMinutes: number | null }
+export interface PrepPlan { tasks: PrepPlanTask[]; totalMinutes: number; note: string }

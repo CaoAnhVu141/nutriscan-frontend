@@ -137,6 +137,7 @@
 .recipe-detail-reason { margin:12px 0 4px; padding:12px 13px; border:1px solid #d9c6f2; border-radius:14px; background:#f5effd; color:#5f477c; font-size:.8rem; line-height:1.5; }
 .recipe-detail-reason strong { color:#6840a0; }
 .recipe-detail-reason p { margin:4px 0 0; color:inherit; }
+.recipes-nutrition-context{display:grid;gap:4px;margin:0 0 15px;padding:12px 13px;border:1px solid #d9c6f2;border-radius:14px;background:#f5effd;color:#5f477c}.recipes-nutrition-context strong{color:#6840a0;font-size:.82rem}.recipes-nutrition-context span{color:var(--color-heading);font-size:.8rem;font-weight:800}.recipes-nutrition-context small{font-size:.72rem;line-height:1.4}
 .recipes-natural-hints { display:flex; gap:7px; overflow-x:auto; padding-top:2px; }
 .recipes-natural-hints button { flex:none; min-height:32px; padding:6px 10px; border:1px solid #d9c6f2; border-radius:999px; background:#f5effd; color:#6840a0; font:inherit; font-size:.72rem; font-weight:800; }
 .recipes-natural-search { min-height:44px; border:1px solid #6840a0; border-radius:13px; background:#6840a0; color:#fff; font:inherit; font-size:.82rem; font-weight:850; cursor:pointer; }

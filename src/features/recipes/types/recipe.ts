@@ -49,6 +49,7 @@ export interface RecipeSuggestion {
   nutritionCoverage: number
   availableIngredients?: string[]
   explanation?: string
+  nutritionContext?: { consumedCalories: string; remainingCalories: string | null; goalCalories: number | null; proteinConsumedG: string; carbsConsumedG: string; fatConsumedG: string } | null
 }
 
 export interface IngredientAvailability {

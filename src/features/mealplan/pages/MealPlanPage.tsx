@@ -9,6 +9,7 @@ import { shoppingItemApi } from '@/features/pantry/api/pantryApi'
 import type { MealType } from '@/features/nutrition/types/nutrition'
 import { mealPlanApi } from '../api/mealPlanApi'
 import type { MealPlan, MealPlanRequest, PlannedMeal } from '../types/mealPlan'
+import { PrepPlanSheet } from '../components/PrepPlanSheet'
 import './MealPlanPage.css'
 
 function todayLocal() {
@@ -62,6 +63,7 @@ export function MealPlanPage() {
   const [swapIndex, setSwapIndex] = useState<number | null>(null)
   const [candidateRecipes, setCandidateRecipes] = useState<{ id: number; title: string }[]>([])
   const [candidateLoading, setCandidateLoading] = useState(false)
+  const [prepPlanOpen, setPrepPlanOpen] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -196,7 +198,7 @@ export function MealPlanPage() {
       {!loading && <>
         {plan && !formOpen && <div className="meal-plan-toolbar">
           <div><strong>{plan.days} ngày · {plan.mealTypes.length} bữa/ngày</strong><span>Từ {displayDate(plan.startDate)}</span></div>
-          <button type="button" disabled={busy} onClick={() => { setFormOpen(true); setError('') }}>Tạo thực đơn khác</button>
+          <div className="meal-plan-toolbar-actions"><button type="button" className="meal-plan-prep-button" disabled={busy} onClick={() => setPrepPlanOpen(true)}>✦ Lập kế hoạch sơ chế</button><button type="button" disabled={busy} onClick={() => { setFormOpen(true); setError('') }}>Tạo thực đơn khác</button></div>
         </div>}
 
         {formOpen && <form className="meal-plan-form" onSubmit={(event) => void create(event)}>
@@ -229,5 +231,6 @@ export function MealPlanPage() {
         </>}
       </>}
     </div>
+    {prepPlanOpen && plan && <PrepPlanSheet planId={plan.id} onClose={() => setPrepPlanOpen(false)} />}
   </AppPage>
 }
