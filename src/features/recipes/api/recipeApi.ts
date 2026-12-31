@@ -11,6 +11,7 @@ export interface RecipeShoppingNeed { name: string; quantity: string | number | 
 export interface RecipeShoppingList { recipeCount: number; items: RecipeShoppingNeed[] }
 export interface RecipeComparisonItem { recipeId: number; title: string; minutes: number | null; estimatedCost: string | number | null; availableCount: number; totalIngredientCount: number; missingCount: number; expiringCount: number; caloriesPerServing: string | number | null; proteinG: string | number | null }
 export interface RecipeComparison { items: RecipeComparisonItem[]; conclusion: string }
+export interface FoodChatTurn { role: 'user' | 'assistant'; content: string }
 
 function unwrap<T>(response: ApiResponse<T>): T {
   if (response.data == null) throw new ApiError('Máy chủ trả về dữ liệu rỗng. Vui lòng thử lại.')
@@ -40,8 +41,9 @@ export const recipeApi = {
   checkStepPhoto: async (id: number, stepNumber: number, servings: number, file: File) => { const body = new FormData(); body.append('image', file); return unwrap(await apiRequest<ApiResponse<RecipeStepPhotoCheck>>(`/recipes/${id}/step-photo-check?stepNumber=${stepNumber}&servings=${servings}`, { method: 'POST', body, timeoutMs: 90_000 })) },
   shoppingList: async (recipeIds: number[]) => unwrap(await apiRequest<ApiResponse<RecipeShoppingList>>('/recipes/shopping-list', { method: 'POST', body: { recipeIds } })),
   compare: async (recipeIds: number[]) => unwrap(await apiRequest<ApiResponse<RecipeComparison>>('/recipes/compare', { method: 'POST', body: { recipeIds } })),
-  generate: async (selectedIngredientIds: number[], servings = 2, naturalLanguageRequest?: string) => unwrap(await apiRequest<ApiResponse<RecipeSuggestion[]>>('/recipes/generate', {
-    method: 'POST', body: { servings, recipeCount: 3, extraIngredients: [], selectedIngredientIds, naturalLanguageRequest }, timeoutMs: 90_000,
+  foodChat: async (message: string, history: FoodChatTurn[]) => unwrap(await apiRequest<ApiResponse<{ answer: string }>>('/recipes/food-chat', { method: 'POST', body: { message, history }, timeoutMs: 90_000 })),
+  generate: async (selectedIngredientIds?: number[], servings = 2, naturalLanguageRequest?: string) => unwrap(await apiRequest<ApiResponse<RecipeSuggestion[]>>('/recipes/generate', {
+    method: 'POST', body: { servings, recipeCount: 3, extraIngredients: [], ...(selectedIngredientIds === undefined ? {} : { selectedIngredientIds }), naturalLanguageRequest }, timeoutMs: 90_000,
   })),
   toggleFavorite: async (id: number) => unwrap(await apiRequest<ApiResponse<SavedRecipe>>(`/recipes/${id}/favorite`, { method: 'PATCH' })),
   previewCook: async (id: number, body: RecipeCookRequest) => unwrap(await apiRequest<ApiResponse<RecipeCookPreview>>(`/recipes/${id}/cook/preview`, { method: 'POST', body })),

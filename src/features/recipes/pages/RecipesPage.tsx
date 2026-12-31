@@ -164,13 +164,9 @@ export function RecipesPage() {
   async function searchNaturally() {
     const intent = query.trim()
     if (!intent) return
-    if (selectedPantryIds.length === 0) {
-      setActionError('Hãy thêm nguyên liệu còn hạn vào tủ trước khi tìm món bằng AI.')
-      return
-    }
     setActionError(''); setGenerating(true)
     try {
-      const suggestions = (await recipeApi.generate(selectedPantryIds, 2, intent)).map((item) => ({
+      const suggestions = (await recipeApi.generate(selectedPantryIds.length > 0 ? selectedPantryIds : undefined, 2, intent)).map((item) => ({
         ...item,
         recipe: { ...item.recipe, ingredientAvailability: item.recipe.ingredientAvailability ?? item.ingredientAvailability, canCook: item.recipe.canCook ?? item.canCook },
       }))
@@ -386,7 +382,6 @@ export function RecipesPage() {
         <header className="recipes-header">
           <span className="recipes-eyebrow">GÓC BẾP NUTRISCAN</span>
           <h1>Hôm nay nấu gì?</h1>
-          <p>Chọn một món ngon vừa với thời gian và nguyên liệu của bạn.</p>
         </header>
 
         <Link to="/meal-plan" className="recipes-meal-plan-link">
@@ -438,7 +433,7 @@ export function RecipesPage() {
             <input id="recipe-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ví dụ: món nóng, ít dầu, ăn tối nhẹ bụng…" />
           </div>
           <div className="recipes-natural-hints" aria-label="Gợi ý tìm kiếm"><button type="button" onClick={() => setQuery('món nóng, ít dầu, ăn tối nhẹ bụng')}>Ít dầu · nhẹ bụng</button><button type="button" onClick={() => setQuery('món nhanh dưới 15 phút')}>Nấu nhanh 15 phút</button></div>
-          <button className="recipes-natural-search" type="button" disabled={!query.trim() || generating || pantryLoading || pantryError} onClick={() => void searchNaturally()}>{generating ? 'AI đang tìm món…' : '✦ Tìm bằng AI'}</button>
+          <button className="recipes-natural-search" type="button" disabled={!query.trim() || generating || pantryLoading} onClick={() => void searchNaturally()}>{generating ? 'AI đang tìm món…' : '✦ Tìm bằng AI'}</button>
         </div>
 
         {tab === 'catalog' && <div className="recipes-filters" role="group" aria-label="Lọc công thức">
