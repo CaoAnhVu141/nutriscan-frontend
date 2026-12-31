@@ -1,6 +1,6 @@
 import { ApiError, apiRequest } from '@/shared/api/httpClient'
 import type { ApiResponse } from '@/features/auth/types/auth'
-import type { CatalogRecipe, RecipeCookPreview, RecipeCookRequest, RecipeCookResult, RecipeSuggestion, SavedRecipe } from '../types/recipe'
+import type { CatalogRecipe, RecipeCookPreview, RecipeCookRequest, RecipeCookResult, RecipeFeedback, RecipeFeedbackPayload, RecipeSuggestion, SavedRecipe } from '../types/recipe'
 
 export interface CookingChatTurn { role: 'user' | 'assistant'; content: string }
 export interface CookingQuestion { stepNumber: number; servings: number; question: string; history: CookingChatTurn[] }
@@ -25,6 +25,8 @@ export const recipeApi = {
   listSaved,
   listRecent: async () => unwrap(await apiRequest<ApiResponse<SavedRecipe[]>>('/recipes?offset=0&limit=3')),
   get: async (id: number) => unwrap(await apiRequest<ApiResponse<SavedRecipe>>(`/recipes/${id}`)),
+  getFeedback: async (id: number) => unwrap(await apiRequest<ApiResponse<{ feedback: RecipeFeedback | null }>>(`/recipes/${id}/feedback`)),
+  saveFeedback: async (id: number, body: RecipeFeedbackPayload) => unwrap(await apiRequest<ApiResponse<RecipeFeedback>>(`/recipes/${id}/feedback`, { method: 'PUT', body })),
   previewServings: async (id: number, servings: number) => unwrap(await apiRequest<ApiResponse<SavedRecipe>>(`/recipes/${id}/servings-preview?servings=${servings}`)),
   askCooking: async (id: number, body: CookingQuestion) => unwrap(await apiRequest<ApiResponse<{ answer: string }>>(`/recipes/${id}/ask`, { method: 'POST', body, timeoutMs: 90_000 })),
   generate: async (selectedIngredientIds: number[], servings = 2) => unwrap(await apiRequest<ApiResponse<RecipeSuggestion[]>>('/recipes/generate', {

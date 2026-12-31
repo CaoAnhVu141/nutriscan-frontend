@@ -94,3 +94,21 @@ export interface RecipeCookResult {
   recipe: SavedRecipe
   deductions: PantryDeduction[]
 }
+
+export type RecipeRating = 'good' | 'difficult' | 'dislike'
+export type RecipeFeedbackReason = 'too_spicy' | 'taste' | 'ingredient' | 'time' | 'other'
+
+export interface RecipeFeedback {
+  id: number
+  recipeId: number
+  rating: RecipeRating
+  reason: RecipeFeedbackReason | null
+  note: string | null
+  updatedAt: string
+}
+
+export interface RecipeFeedbackPayload {
+  rating: RecipeRating
+  reason: RecipeFeedbackReason | null
+  note: string | null
+}

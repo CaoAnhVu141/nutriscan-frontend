@@ -1,0 +1,20 @@
+.recipe-feedback { margin-top: 20px; padding: 17px; border: 1px solid var(--color-success-border); border-radius: 18px; background: var(--color-primary-soft); }
+.recipe-feedback-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.recipe-feedback-heading span:first-child { color: var(--color-primary-dark); font-size: .66rem; font-weight: 900; letter-spacing: .12em; }
+.recipe-feedback-heading h3 { margin: 4px 0 0; color: var(--color-heading); font-size: 1.05rem; }
+.recipe-feedback-mark { display: grid; width: 34px; height: 34px; flex: none; place-items: center; border-radius: 11px; background: var(--color-surface); color: var(--color-primary-dark); font-size: 1rem; }
+.recipe-feedback > p { margin: 7px 0 14px; color: var(--color-text); font-size: .8rem; line-height: 1.5; }
+.recipe-feedback-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.recipe-feedback-options button { display: grid; align-content: center; gap: 3px; min-height: 66px; padding: 8px 5px; border: 1px solid var(--color-border-strong); border-radius: 12px; background: var(--color-surface); color: var(--color-heading); font: inherit; text-align: center; cursor: pointer; }
+.recipe-feedback-options button[aria-pressed='true'] { border-color: var(--color-primary-dark); background: var(--color-primary-dark); color: var(--color-white); }
+.recipe-feedback-options strong { font-size: .82rem; }
+.recipe-feedback-options small { font-size: .66rem; line-height: 1.25; }
+.recipe-feedback label { display: block; margin: 14px 0 6px; color: var(--color-heading); font-size: .8rem; font-weight: 800; }
+.recipe-feedback label span { color: var(--color-text-muted); font-weight: 600; }
+.recipe-feedback :is(select, textarea) { display: block; width: 100%; min-height: 44px; padding: 10px 11px; border: 1px solid var(--color-border-strong); border-radius: 11px; background: var(--color-surface); color: var(--color-heading); font: inherit; font-size: .84rem; }
+.recipe-feedback textarea { resize: vertical; }
+.recipe-feedback-submit { width: 100%; min-height: 46px; margin-top: 14px; border: 0; border-radius: 11px; background: var(--color-primary-dark); color: var(--color-white); font: inherit; font-size: .86rem; font-weight: 850; cursor: pointer; }
+.recipe-feedback :is(button, select, textarea):focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }
+.recipe-feedback :is(button, select, textarea):disabled { opacity: .55; cursor: wait; }
+.recipe-feedback .recipe-feedback-error { margin: 10px 0 0; color: var(--color-error-dark); font-size: .8rem; }
+.recipe-feedback .recipe-feedback-saved { margin: 12px 0 0; color: var(--color-primary-dark); font-size: .8rem; font-weight: 800; }

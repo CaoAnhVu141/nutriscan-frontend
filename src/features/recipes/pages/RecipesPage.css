@@ -102,6 +102,13 @@
   border-radius: 22px;
 }
 
+.recipes-meal-plan-link { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 18px 0; padding: 16px 18px; border: 1px solid var(--color-border); border-radius: 18px; background: linear-gradient(120deg, #f2f8f1, #fff); color: var(--color-primary-dark); text-decoration: none; box-shadow: var(--shadow-card); }
+.recipes-meal-plan-link > span:first-child { display: grid; gap: 3px; }
+.recipes-meal-plan-link strong { font-size: .92rem; }
+.recipes-meal-plan-link small { color: var(--color-text-muted); font-size: .78rem; line-height: 1.4; }
+.recipes-meal-plan-link > span:last-child { flex: none; font-size: 1.2rem; }
+.recipes-meal-plan-link:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }
+
 .recipes-pantry-top { display: flex; align-items: flex-start; gap:13px; }
 .recipes-pantry-top > div { min-width: 0; flex: 1; }
 .recipes-pantry-card .recipes-pantry-icon { flex: none; }

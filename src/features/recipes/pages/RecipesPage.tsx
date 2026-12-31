@@ -12,6 +12,7 @@ import { RecipeCookPanel } from '../components/RecipeCookPanel'
 import { RecipeServingsControl } from '../components/RecipeServingsControl'
 import { RecipeIngredientPicker } from '../components/RecipeIngredientPicker'
 import { RecipeCookingMode } from '../components/RecipeCookingMode'
+import { RecipeFeedbackPanel } from '../components/RecipeFeedbackPanel'
 import { PostCookMealPrompt } from '../components/PostCookMealPrompt'
 import type { CatalogRecipe, RecipeCategory, RecipeSuggestion, SavedRecipe } from '../types/recipe'
 import {
@@ -313,6 +314,11 @@ export function RecipesPage() {
           <p>Chọn một món ngon vừa với thời gian và nguyên liệu của bạn.</p>
         </header>
 
+        <Link to="/meal-plan" className="recipes-meal-plan-link">
+          <span><strong>Lên thực đơn 3–7 ngày</strong><small>Gợi ý món theo tủ đồ, thời gian và ngân sách của bạn</small></span>
+          <span aria-hidden="true">→</span>
+        </Link>
+
         <section className="recipes-pantry-card" aria-labelledby="recipes-pantry-title">
           <div className="recipes-pantry-top">
             <span className="recipes-pantry-icon"><PantryIcon width={26} height={26} aria-hidden="true" /></span>
@@ -474,6 +480,7 @@ export function RecipesPage() {
             {selected.kind === 'saved' && <RecipeCookPanel key={`${selected.recipe.id}-${viewedSavedRecipe?.servings ?? selected.recipe.servings}`} recipe={viewedSavedRecipe ?? selected.recipe} disabled={servingsRefreshing || cookBusy} cooked={cookFeedback === selected.recipe.id} reviewSignal={cookReviewSignal} onReviewOpened={() => setCookReviewSignal(0)} onCooked={handleCooked} onBusyChange={setCookBusy} />}
             {selected.kind === 'saved' && cookFeedback === selected.recipe.id && <p className="recipe-cook-success" role="status">Đã trừ nguyên liệu khỏi tủ. Bạn có thể kiểm tra lại trong Tủ đồ.</p>}
             <RecipeMealLog key={`${selected.kind}-${selected.recipe.id}`} recipe={selected.recipe} />
+            {selected.kind === 'saved' && <RecipeFeedbackPanel key={selected.recipe.id} recipeId={selected.recipe.id} />}
             {actionError && <p className="recipes-feedback" role="alert">{actionError}</p>}
             {selected.kind === 'saved' && <div className="recipe-detail-actions"><button type="button" disabled={busyId === selected.recipe.id || cookBusy} onClick={() => toggleFavorite(selected.recipe)}>{selected.recipe.isFavorite ? '♥ Đã yêu thích' : '♡ Yêu thích'}</button><button type="button" disabled={busyId === selected.recipe.id || cookBusy} onClick={() => removeRecipe(selected.recipe)}>Xóa công thức</button></div>}
             <Link className="recipe-detail-pantry" to="/pantry" onClick={() => setSelected(null)}>Kiểm tra tủ đồ <span aria-hidden="true">→</span></Link>
