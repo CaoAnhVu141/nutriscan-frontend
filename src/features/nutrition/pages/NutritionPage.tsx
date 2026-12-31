@@ -3,6 +3,7 @@ import { CalorieRing } from '@/features/nutrition/components/CalorieRing'
 import { MacroBars } from '@/features/nutrition/components/MacroBars'
 import { MealIcon } from '@/features/nutrition/components/MealIcons'
 import { MealLogSheet } from '@/features/nutrition/components/MealLogSheet'
+import { MealPhotoSheet } from '@/features/nutrition/components/MealPhotoSheet'
 import { WeeklyChart } from '@/features/nutrition/components/WeeklyChart'
 import {
   MEAL_TYPES,
@@ -74,6 +75,7 @@ export function NutritionPage() {
   const [editing, setEditing] = useState<MealLog | null>(null)
   const [defaultType, setDefaultType] = useState<MealType>('lunch')
   const [confirming, setConfirming] = useState<MealLog | null>(null)
+  const [photoSheetOpen, setPhotoSheetOpen] = useState(false)
 
   usePageTitle('Dinh dưỡng')
 
@@ -128,7 +130,8 @@ export function NutritionPage() {
 
   const mealsWithoutCalories = daily?.logs.filter((log) => log.caloriesKcal == null).length ?? 0
 
-  const isFuture = logDate >= TODAY
+  // Hôm nay vẫn được ghi bữa ăn; chỉ khóa các ngày sau hôm nay.
+  const isFuture = logDate > TODAY
 
   const openAdd = (mealType: MealType) => {
     setEditing(null)
@@ -151,6 +154,7 @@ export function NutritionPage() {
         await createMealLog({ ...payload, logDate })
       }
       setSheetOpen(false)
+      setPhotoSheetOpen(false)
       setEditing(null)
       await load()
     } catch (err) {
@@ -201,6 +205,7 @@ export function NutritionPage() {
               <ChevronRightIcon width={18} height={18} />
             </button>
           </div>
+          <button type="button" className="nutrition-photo-add" disabled={isFuture || saving} onClick={() => setPhotoSheetOpen(true)}>✦ Thêm bằng ảnh</button>
         </header>
 
         {error ? (
@@ -346,6 +351,8 @@ export function NutritionPage() {
           }}
         />
       ) : null}
+
+      {photoSheetOpen ? <MealPhotoSheet defaultType={defaultType} logDate={logDate} isSaving={saving} onClose={() => setPhotoSheetOpen(false)} onSubmit={(payload) => void submitMeal(payload)} /> : null}
 
       {confirming ? (
         <ConfirmDialog

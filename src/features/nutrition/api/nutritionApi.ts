@@ -9,6 +9,17 @@ import type {
   RecipeNutritionPreview,
 } from '@/features/nutrition/types/nutrition'
 
+export interface MealPhotoAnalysis {
+  displayName: string
+  servings: number | string
+  caloriesKcal: number | string | null
+  proteinG: number | string | null
+  carbsG: number | string | null
+  fatG: number | string | null
+  confidence: number
+  note: string | null
+}
+
 /** Các endpoint dưới đây luôn kèm data; thiếu nghĩa là backend sai hợp đồng. */
 function unwrap<T>(response: ApiResponse<T>): T {
   if (response.data == null) {
@@ -64,4 +75,10 @@ export async function deleteMealLog(id: number) {
   await apiRequest<ApiResponse<null>>(`/nutrition/logs/${id}`, {
     method: 'DELETE',
   })
+}
+
+export async function analyzeMealPhoto(file: File) {
+  const body = new FormData()
+  body.append('image', file)
+  return unwrap(await apiRequest<ApiResponse<MealPhotoAnalysis>>('/nutrition/meal-photo/analyze', { method: 'POST', body, timeoutMs: 90_000 }))
 }

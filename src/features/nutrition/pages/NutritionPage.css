@@ -505,3 +505,4 @@
     min-height: calc(100svh - 48px);
   }
 }
+.nutrition-photo-add{min-height:40px;padding:8px 11px;border:1px solid #d9c6f2;border-radius:12px;background:#f5effd;color:#6840a0;font:inherit;font-size:.74rem;font-weight:850;white-space:nowrap}.nutrition-photo-add:disabled{opacity:.5}
