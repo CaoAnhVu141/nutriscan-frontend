@@ -4,6 +4,8 @@ import type { CatalogRecipe, RecipeCookPreview, RecipeCookRequest, RecipeCookRes
 
 export interface CookingChatTurn { role: 'user' | 'assistant'; content: string }
 export interface CookingQuestion { stepNumber: number; servings: number; question: string; history: CookingChatTurn[] }
+export interface RecipeAdjustmentStep { stepNumber: number; instruction: string; durationMinutes: number | null; ingredientUses: { name: string; quantity: string | number; unit: string }[]; completionCue: string | null }
+export interface RecipeAdjustmentResult { adjustment: string; steps: RecipeAdjustmentStep[] }
 
 function unwrap<T>(response: ApiResponse<T>): T {
   if (response.data == null) throw new ApiError('Máy chủ trả về dữ liệu rỗng. Vui lòng thử lại.')
@@ -29,6 +31,7 @@ export const recipeApi = {
   saveFeedback: async (id: number, body: RecipeFeedbackPayload) => unwrap(await apiRequest<ApiResponse<RecipeFeedback>>(`/recipes/${id}/feedback`, { method: 'PUT', body })),
   previewServings: async (id: number, servings: number) => unwrap(await apiRequest<ApiResponse<SavedRecipe>>(`/recipes/${id}/servings-preview?servings=${servings}`)),
   askCooking: async (id: number, body: CookingQuestion) => unwrap(await apiRequest<ApiResponse<{ answer: string }>>(`/recipes/${id}/ask`, { method: 'POST', body, timeoutMs: 90_000 })),
+  adjustPreview: async (id: number, body: { situation: string; servings: number }) => unwrap(await apiRequest<ApiResponse<RecipeAdjustmentResult>>(`/recipes/${id}/adjust-preview`, { method: 'POST', body, timeoutMs: 90_000 })),
   generate: async (selectedIngredientIds: number[], servings = 2) => unwrap(await apiRequest<ApiResponse<RecipeSuggestion[]>>('/recipes/generate', {
     method: 'POST', body: { servings, recipeCount: 3, extraIngredients: [], selectedIngredientIds }, timeoutMs: 90_000,
   })),

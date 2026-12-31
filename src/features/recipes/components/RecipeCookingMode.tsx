@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom'
 import { CloseIcon } from '@/shared/components/Icons'
 import type { SavedRecipe } from '../types/recipe'
 import { formatQuantity } from '../utils/availability'
-import { recipeApi, type CookingChatTurn } from '../api/recipeApi'
+import { recipeApi, type CookingChatTurn, type RecipeAdjustmentResult } from '../api/recipeApi'
+import { RecipeAdjustmentSheet } from './RecipeAdjustmentSheet'
 import './RecipeCookingMode.css'
 
 interface TimerState {
@@ -43,7 +44,10 @@ function clockLabel(seconds: number) {
 }
 
 export function RecipeCookingMode({ recipe, onClose, onFinish }: { recipe: SavedRecipe; onClose: () => void; onFinish: () => void }) {
-  const steps = useMemo(() => [...recipe.steps].sort((a, b) => a.stepNumber - b.stepNumber), [recipe.steps])
+  const [adjustedSteps, setAdjustedSteps] = useState<SavedRecipe['steps'] | null>(null)
+  const [adjustmentOpen, setAdjustmentOpen] = useState(false)
+  const activeRecipe = useMemo(() => adjustedSteps ? { ...recipe, steps: adjustedSteps } : recipe, [adjustedSteps, recipe])
+  const steps = useMemo(() => [...activeRecipe.steps].sort((a, b) => a.stepNumber - b.stepNumber), [activeRecipe.steps])
   const [session, setSession] = useState<CookingSession>(() => loadSession(recipe))
   const [now, setNow] = useState(Date.now)
   const [assistantOpen, setAssistantOpen] = useState(false)
@@ -182,6 +186,20 @@ export function RecipeCookingMode({ recipe, onClose, onFinish }: { recipe: Saved
     onFinish()
   }
 
+  function applyAdjustment(result: RecipeAdjustmentResult) {
+    const mapped = result.steps.map((item, index) => ({
+      id: steps.find((step) => step.stepNumber === item.stepNumber)?.id ?? 900000 + index,
+      stepNumber: item.stepNumber,
+      instruction: item.instruction,
+      durationMinutes: item.durationMinutes,
+      ingredientUses: item.ingredientUses,
+      completionCue: item.completionCue,
+    }))
+    setAdjustedSteps(mapped)
+    setAdjustmentOpen(false)
+    setSession((previous) => ({ ...previous, stepIndex: Math.min(previous.stepIndex, mapped.length - 1) }))
+  }
+
   if (!step) return null
 
   return createPortal(
@@ -202,7 +220,7 @@ export function RecipeCookingMode({ recipe, onClose, onFinish }: { recipe: Saved
             <span className="cooking-step-number" aria-hidden="true">{String(session.stepIndex + 1).padStart(2, '0')}</span>
             <p>{step.instruction}</p>
           </div>
-          <button ref={assistantTriggerRef} className="cooking-ask-trigger" type="button" onClick={() => setAssistantOpen(true)}><span aria-hidden="true">✦</span><span>Hỏi AI về bước này</span><span aria-hidden="true">→</span></button>
+          <div className="cooking-ai-actions"><button ref={assistantTriggerRef} className="cooking-ask-trigger" type="button" onClick={() => setAssistantOpen(true)}><span aria-hidden="true">✦</span><span>Hỏi AI về bước này</span><span aria-hidden="true">→</span></button><button className="cooking-adjust-trigger" type="button" onClick={() => setAdjustmentOpen(true)}><span aria-hidden="true">↗</span><span>Điều chỉnh công thức</span></button></div>
 
           <section className="cooking-section" aria-label="Nguyên liệu trong bước">
             <h3>Nguyên liệu cho bước này</h3>
@@ -253,6 +271,7 @@ export function RecipeCookingMode({ recipe, onClose, onFinish }: { recipe: Saved
             </form>
           </section>
         </div>}
+        {adjustmentOpen && <RecipeAdjustmentSheet recipe={activeRecipe} onClose={() => setAdjustmentOpen(false)} onApply={applyAdjustment} />}
       </section>
     </div>,
     document.body,
