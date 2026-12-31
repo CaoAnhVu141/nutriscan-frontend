@@ -16,6 +16,7 @@ export interface SavedRecipe {
   id: number
   title: string
   description: string | null
+  imageUrl?: string | null
   servings: number
   prepMinutes: number | null
   cookMinutes: number | null

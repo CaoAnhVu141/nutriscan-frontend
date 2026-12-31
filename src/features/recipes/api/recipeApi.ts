@@ -7,6 +7,10 @@ export interface CookingQuestion { stepNumber: number; servings: number; questio
 export interface RecipeAdjustmentStep { stepNumber: number; instruction: string; durationMinutes: number | null; ingredientUses: { name: string; quantity: string | number; unit: string }[]; completionCue: string | null }
 export interface RecipeAdjustmentResult { adjustment: string; steps: RecipeAdjustmentStep[] }
 export interface RecipeStepPhotoCheck { assessment: string; status: 'in_progress' | 'nearly_ready' | 'needs_action' | 'unclear'; nextAction: string; confidence: number; warning: string | null }
+export interface RecipeShoppingNeed { name: string; quantity: string | number | null; unit: string | null; recipeTitles: string[] }
+export interface RecipeShoppingList { recipeCount: number; items: RecipeShoppingNeed[] }
+export interface RecipeComparisonItem { recipeId: number; title: string; minutes: number | null; estimatedCost: string | number | null; availableCount: number; totalIngredientCount: number; missingCount: number; expiringCount: number; caloriesPerServing: string | number | null; proteinG: string | number | null }
+export interface RecipeComparison { items: RecipeComparisonItem[]; conclusion: string }
 
 function unwrap<T>(response: ApiResponse<T>): T {
   if (response.data == null) throw new ApiError('Máy chủ trả về dữ liệu rỗng. Vui lòng thử lại.')
@@ -34,6 +38,8 @@ export const recipeApi = {
   askCooking: async (id: number, body: CookingQuestion) => unwrap(await apiRequest<ApiResponse<{ answer: string }>>(`/recipes/${id}/ask`, { method: 'POST', body, timeoutMs: 90_000 })),
   adjustPreview: async (id: number, body: { situation: string; servings: number }) => unwrap(await apiRequest<ApiResponse<RecipeAdjustmentResult>>(`/recipes/${id}/adjust-preview`, { method: 'POST', body, timeoutMs: 90_000 })),
   checkStepPhoto: async (id: number, stepNumber: number, servings: number, file: File) => { const body = new FormData(); body.append('image', file); return unwrap(await apiRequest<ApiResponse<RecipeStepPhotoCheck>>(`/recipes/${id}/step-photo-check?stepNumber=${stepNumber}&servings=${servings}`, { method: 'POST', body, timeoutMs: 90_000 })) },
+  shoppingList: async (recipeIds: number[]) => unwrap(await apiRequest<ApiResponse<RecipeShoppingList>>('/recipes/shopping-list', { method: 'POST', body: { recipeIds } })),
+  compare: async (recipeIds: number[]) => unwrap(await apiRequest<ApiResponse<RecipeComparison>>('/recipes/compare', { method: 'POST', body: { recipeIds } })),
   generate: async (selectedIngredientIds: number[], servings = 2, naturalLanguageRequest?: string) => unwrap(await apiRequest<ApiResponse<RecipeSuggestion[]>>('/recipes/generate', {
     method: 'POST', body: { servings, recipeCount: 3, extraIngredients: [], selectedIngredientIds, naturalLanguageRequest }, timeoutMs: 90_000,
   })),
