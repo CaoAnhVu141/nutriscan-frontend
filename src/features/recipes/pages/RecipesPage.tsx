@@ -421,7 +421,7 @@ export function RecipesPage() {
             return (
             <button className="recipe-card" key={recipe.id} type="button" onClick={() => openSavedRecipe(recipe)}>
               <span className="recipe-card-art" aria-hidden="true"><RecipeIcon width={36} height={36} /></span>
-              <span className="recipe-card-copy"><span className="recipe-card-meta">{(recipe.prepMinutes ?? 0) + (recipe.cookMinutes ?? 0)} phút · {recipe.servings} khẩu phần{recipe.isFavorite ? ' · ♥ Yêu thích' : ''}</span><strong>{recipe.title}</strong><span>{recipe.description}</span>{generatedById.get(recipe.id)?.expiringIngredientsUsed?.length ? <span className="recipe-expiring">Dùng trước: {generatedById.get(recipe.id)?.expiringIngredientsUsed?.join(', ')}</span> : null}<span className="recipe-match" data-status={suggestionTone(recipe)}>{suggestionLabel(recipe)}</span></span>
+              <span className="recipe-card-copy"><span className="recipe-card-meta">{(recipe.prepMinutes ?? 0) + (recipe.cookMinutes ?? 0)} phút · {recipe.servings} khẩu phần{recipe.isFavorite ? ' · ♥ Yêu thích' : ''}</span><strong>{recipe.title}</strong><span>{recipe.description}</span>{generatedById.get(recipe.id)?.explanation ? <span className="recipe-reason"><b>Vì sao hợp với bạn?</b> {generatedById.get(recipe.id)?.explanation}</span> : null}{generatedById.get(recipe.id)?.expiringIngredientsUsed?.length ? <span className="recipe-expiring">Dùng trước: {generatedById.get(recipe.id)?.expiringIngredientsUsed?.join(', ')}</span> : null}<span className="recipe-match" data-status={suggestionTone(recipe)}>{suggestionLabel(recipe)}</span></span>
               <span className="recipe-card-arrow" aria-hidden="true">→</span>
             </button>
           )}))}
@@ -446,6 +446,7 @@ export function RecipesPage() {
           <div className="recipe-detail-body">
             <h2 id="recipe-detail-title">{selected.kind === 'catalog' ? selected.recipe.name : selected.recipe.title}</h2>
             <p>{selected.recipe.description}</p>
+            {selected.kind === 'saved' && generatedById.get(selected.recipe.id)?.explanation && <div className="recipe-detail-reason"><strong>Vì sao món này được gợi ý?</strong><p>{generatedById.get(selected.recipe.id)?.explanation}</p></div>}
             <div className="recipe-detail-stats"><span>{selected.kind === 'catalog' ? selected.recipe.minutes : (selected.recipe.prepMinutes ?? 0) + (selected.recipe.cookMinutes ?? 0)} phút</span><span>{viewedSavedRecipe?.servings ?? selected.recipe.servings} khẩu phần</span></div>
             {selected.kind === 'catalog' && <p className="recipe-servings-note">Món tham khảo chưa có định lượng nguyên liệu nên chưa thể tính lại khẩu phần.</p>}
             {selected.kind === 'saved' && <RecipeServingsControl

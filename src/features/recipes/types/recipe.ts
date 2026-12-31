@@ -47,6 +47,8 @@ export interface RecipeSuggestion {
   canCook?: boolean
   dislikedUsed: string[]
   nutritionCoverage: number
+  availableIngredients?: string[]
+  explanation?: string
 }
 
 export interface IngredientAvailability {
