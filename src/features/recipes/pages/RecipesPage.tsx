@@ -405,11 +405,13 @@ export function RecipesPage() {
                   : 'Chọn nguyên liệu bạn muốn dùng, AI sẽ gợi ý món phù hợp.'}</p>
             </div>
           </div>
+          <div className="recipes-pantry-actions">
           <button className="recipes-generate" type="button" disabled={pantryLoading || pantryError || pantryGroups.length === 0} onClick={() => { setActionError(''); setPickerOpen(true) }}>
             {selectedGroupCount > 0 ? `Gợi ý với ${selectedGroupCount} nguyên liệu` : 'Chọn nguyên liệu để gợi ý'}
             <span aria-hidden="true">→</span>
           </button>
           <Link to="/pantry" className="recipes-pantry-link">Xem tủ đồ <span aria-hidden="true">→</span></Link>
+          </div>
         </section>
 
         {actionError && !pickerOpen && <p className="recipes-feedback" role="alert">{actionError}</p>}
