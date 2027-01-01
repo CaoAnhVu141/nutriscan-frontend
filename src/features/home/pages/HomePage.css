@@ -86,13 +86,7 @@
   background: var(--color-surface-muted);
 }
 
-/* --- Thẻ chụp nguyên liệu --- */
 
-/*
- * Nền dùng primary-dark, không dùng primary:
- * chữ trắng trên primary chỉ đạt 3.30:1, dưới ngưỡng AA 4.5:1.
- * primary-dark đạt 4.97:1.
- */
 .scan-cta {
   position: relative;
   display: flex;
@@ -403,7 +397,6 @@
   display: block;
 }
 
-/* --- Trạng thái dữ liệu dinh dưỡng --- */
 
 .home-nutrition-status {
   margin-top: 12px;
@@ -430,7 +423,6 @@
   text-decoration: underline;
 }
 
-/* --- Khung thông báo --- */
 
 .home-notifications {
   padding: 14px;
