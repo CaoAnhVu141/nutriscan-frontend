@@ -502,7 +502,7 @@ export function RecipesPage() {
             <div className="recipe-detail-stats"><span>{selected.kind === 'catalog' ? selected.recipe.minutes : (selected.recipe.prepMinutes ?? 0) + (selected.recipe.cookMinutes ?? 0)} phút</span><span>{viewedSavedRecipe?.servings ?? selected.recipe.servings} khẩu phần</span></div>
             {selected.kind === 'catalog' && <p className="recipe-servings-note">Món tham khảo chưa có định lượng nguyên liệu nên chưa thể tính lại khẩu phần.</p>}
             {selected.kind === 'saved' && <RecipeServingsControl
-              key={selected.recipe.id}
+              key={`servings-${selected.recipe.id}`}
               originalServings={selected.recipe.servings}
               shownServings={viewedSavedRecipe?.servings ?? selected.recipe.servings}
               disabled={detailLoading === selected.recipe.id || servingsRefreshing || cookBusy}
@@ -535,7 +535,7 @@ export function RecipesPage() {
             {((selected.kind === 'catalog' && !pantryLoading && !pantryError) ||
               (selected.kind === 'saved' && detailLoading !== selected.recipe.id && !servingsRefreshing && detailError?.id !== selected.recipe.id)) && (
               <RecipeShoppingList
-                key={`${selected.kind}-${selected.recipe.id}`}
+                key={`shopping-${selected.kind}-${selected.recipe.id}`}
                 ingredients={selected.kind === 'catalog'
                   ? missingIngredients(selected.recipe, pantryNames).map((name) => ({
                     name, status: 'missing' as const, requiredQuantity: null,
@@ -552,10 +552,10 @@ export function RecipesPage() {
             )}
             <h3>Cách làm</h3>
             <ol className="recipe-steps">{selected.kind === 'catalog' ? selected.recipe.steps.map((step) => <li key={step}>{step}</li>) : [...selected.recipe.steps].sort((a, b) => a.stepNumber - b.stepNumber).map((step) => <li key={step.id}>{step.instruction}</li>)}</ol>
-            {selected.kind === 'saved' && <RecipeCookPanel key={`${selected.recipe.id}-${viewedSavedRecipe?.servings ?? selected.recipe.servings}`} recipe={viewedSavedRecipe ?? selected.recipe} disabled={servingsRefreshing || cookBusy} cooked={cookFeedback === selected.recipe.id} reviewSignal={cookReviewSignal} onReviewOpened={() => setCookReviewSignal(0)} onCooked={handleCooked} onBusyChange={setCookBusy} />}
+            {selected.kind === 'saved' && <RecipeCookPanel key={`cook-${selected.recipe.id}-${viewedSavedRecipe?.servings ?? selected.recipe.servings}`} recipe={viewedSavedRecipe ?? selected.recipe} disabled={servingsRefreshing || cookBusy} cooked={cookFeedback === selected.recipe.id} reviewSignal={cookReviewSignal} onReviewOpened={() => setCookReviewSignal(0)} onCooked={handleCooked} onBusyChange={setCookBusy} />}
             {selected.kind === 'saved' && cookFeedback === selected.recipe.id && <p className="recipe-cook-success" role="status">Đã trừ nguyên liệu khỏi tủ. Bạn có thể kiểm tra lại trong Tủ đồ.</p>}
-            <RecipeMealLog key={`${selected.kind}-${selected.recipe.id}`} recipe={selected.recipe} />
-            {selected.kind === 'saved' && <RecipeFeedbackPanel key={selected.recipe.id} recipeId={selected.recipe.id} />}
+            <RecipeMealLog key={`meal-log-${selected.kind}-${selected.recipe.id}`} recipe={selected.recipe} />
+            {selected.kind === 'saved' && <RecipeFeedbackPanel key={`feedback-${selected.recipe.id}`} recipeId={selected.recipe.id} />}
             {actionError && <p className="recipes-feedback" role="alert">{actionError}</p>}
             {selected.kind === 'saved' && <div className="recipe-detail-actions"><button type="button" disabled={busyId === selected.recipe.id || cookBusy} onClick={() => toggleFavorite(selected.recipe)}>{selected.recipe.isFavorite ? '♥ Đã yêu thích' : '♡ Yêu thích'}</button><button type="button" disabled={busyId === selected.recipe.id || cookBusy} onClick={() => removeRecipe(selected.recipe)}>Xóa công thức</button></div>}
             <Link className="recipe-detail-pantry" to="/pantry" onClick={() => setSelected(null)}>Kiểm tra tủ đồ <span aria-hidden="true">→</span></Link>
