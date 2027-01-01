@@ -66,6 +66,7 @@ export function RecipesPage() {
   const [catalog, setCatalog] = useState<CatalogRecipe[]>([])
   const [saved, setSaved] = useState<SavedRecipe[]>([])
   const [generatedSuggestions, setGeneratedSuggestions] = useState<RecipeSuggestion[]>([])
+  const [naturalSearch, setNaturalSearch] = useState('')
   const [selectedPantryNames, setSelectedPantryNames] = useState<string[]>([])
   const [pickerOpen, setPickerOpen] = useState(false)
   const [catalogLoading, setCatalogLoading] = useState(true)
@@ -170,7 +171,12 @@ export function RecipesPage() {
         ...item,
         recipe: { ...item.recipe, ingredientAvailability: item.recipe.ingredientAvailability ?? item.ingredientAvailability, canCook: item.recipe.canCook ?? item.canCook },
       }))
+      if (suggestions.length === 0) {
+        setActionError('AI chưa tìm được món phù hợp với mô tả này. Thử đổi yêu cầu rồi tìm lại nhé.')
+        return
+      }
       setGeneratedSuggestions((current) => [...suggestions, ...current.filter((item) => !suggestions.some((next) => next.recipe.id === item.recipe.id))])
+      setNaturalSearch(intent)
       setTab('saved')
     } catch (error) {
       setActionError(error instanceof Error ? error.message : 'Không thể tìm món bằng AI. Vui lòng thử lại.')
@@ -350,6 +356,8 @@ export function RecipesPage() {
   ]
   const visibleSaved = savedRecipes.filter((recipe) => {
     const search = normalize(query)
+    const isCurrentNaturalResult = search !== '' && search === normalize(naturalSearch) && generatedById.has(recipe.id)
+    if (isCurrentNaturalResult) return true
     return !search || normalize(recipe.title).includes(search) || recipe.ingredients.some((item) => normalize(item.name).includes(search))
   })
   async function buildShoppingList() {
