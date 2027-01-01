@@ -334,7 +334,7 @@
 
 .home-suggestion-card {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
+  grid-template-columns: 66px minmax(0, 1fr);
   align-items: center;
   gap: 10px;
   padding: 10px;
@@ -342,11 +342,22 @@
 
 .home-suggestion-icon {
   display: grid;
+  width: 66px;
+  height: 66px;
   aspect-ratio: 1;
   place-items: center;
   border-radius: 12px;
   color: var(--home-accent);
   background: var(--home-tint);
+}
+
+.home-suggestion-image {
+  display: block;
+  width: 66px;
+  height: 66px;
+  border-radius: 12px;
+  background: var(--home-tint);
+  object-fit: cover;
 }
 
 .home-suggestion-icon svg {

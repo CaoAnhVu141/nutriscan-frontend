@@ -14,6 +14,7 @@ import {
   BellIcon,
   CameraIcon,
   ChevronRightIcon,
+  RecipeIcon,
 } from '@/shared/components/Icons'
 import './HomePage.css'
 
@@ -187,14 +188,23 @@ function HomeNutrition({
   )
 }
 
+function HomeSuggestionArtwork({ imageUrl, title }: { imageUrl?: string | null; title: string }) {
+  const [failed, setFailed] = useState(false)
+  if (imageUrl && !failed) {
+    return <img className="home-suggestion-image" src={imageUrl} alt={`Ảnh món ${title}`} loading="lazy" onError={() => setFailed(true)} />
+  }
+  return <span className="home-suggestion-icon" aria-hidden="true"><RecipeIcon width={25} height={25} /></span>
+}
+
 function HomeSuggestions({ recipes, catalog, loading, error }: { recipes: SavedRecipe[]; catalog: CatalogRecipe[]; loading: boolean; error: boolean }) {
   const cards = recipes.length ? recipes.map(recipe => ({
     key: 'saved-' + recipe.id, href: `/recipes?recipeId=${recipe.id}`, title: recipe.title, servings: recipe.servings,
     minutes: (recipe.prepMinutes ?? 0) + (recipe.cookMinutes ?? 0),
+    imageUrl: recipe.imageUrl,
     detail: recipe.caloriesPerServing == null ? 'Chưa có số liệu dinh dưỡng' : 'Ước tính ' + formatAmount(recipe.caloriesPerServing) + ' kcal/phần',
   })) : catalog.map(recipe => ({
     key: 'catalog-' + recipe.id, href: '/recipes', title: recipe.name, servings: recipe.servings,
-    minutes: recipe.minutes, detail: 'Công thức tham khảo',
+    minutes: recipe.minutes, imageUrl: null, detail: 'Công thức tham khảo',
   }))
   return (
     <section className="home-suggestions" aria-labelledby="home-suggestions-title">
@@ -206,11 +216,7 @@ function HomeSuggestions({ recipes, catalog, loading, error }: { recipes: SavedR
         {cards.map(recipe => (
           <li key={recipe.key} className="home-suggestion-card home-tone-green">
             <Link className="home-suggestion-link" to={recipe.href} aria-label={`Mở công thức ${recipe.title}`} />
-            <div className="home-suggestion-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 14h18M5 14a7 7 0 0 1 14 0M6 17h12m-10 3h8M12 5V3" />
-              </svg>
-            </div>
+            <HomeSuggestionArtwork imageUrl={recipe.imageUrl} title={recipe.title} />
             <div>
               <h3>{recipe.title}</h3>
               <p>{recipe.minutes > 0 ? recipe.minutes + ' phút · ' : ''}{recipe.servings} phần</p>
@@ -220,7 +226,6 @@ function HomeSuggestions({ recipes, catalog, loading, error }: { recipes: SavedR
         ))}
       </ul>
       <div className="home-nutrition-status">
-        <Link to="/recipes">Xem công thức và tạo gợi ý mới →</Link>
       </div>
     </section>
   )
