@@ -418,12 +418,6 @@ export function RecipesPage() {
         </section>
 
         {actionError && !pickerOpen && <p className="recipes-feedback" role="alert">{actionError}</p>}
-        {tab === 'saved' && generatedSuggestions.length > 0 && (
-          <p className="recipes-generated-status" role="status" aria-atomic="true">
-            Trong phiên này có {generatedSuggestions.length} món được gợi ý · {generatedSuggestions.filter((item) => item.recipe.canCook).length} món đủ lượng để nấu.
-            <span> Trạng thái có thể đổi khi tủ đồ thay đổi; mở món để kiểm tra lại.</span>
-          </p>
-        )}
         {tab === 'saved' && nutritionContext && <div className="recipes-nutrition-context"><strong>✦ Mục tiêu dinh dưỡng hôm nay</strong><span>{nutritionContext.remainingCalories != null ? `Còn khoảng ${Math.round(Number(nutritionContext.remainingCalories)).toLocaleString('vi-VN')} kcal` : 'Chưa đặt mục tiêu calo trong hồ sơ'}</span><small>Đã dùng {Math.round(Number(nutritionContext.fatConsumedG))}g chất béo · {Math.round(Number(nutritionContext.proteinConsumedG))}g protein. AI sẽ cân bằng bữa tiếp theo theo nhật ký hôm nay.</small></div>}
 
         <div className="recipes-tabs" role="group" aria-label="Loại công thức">
