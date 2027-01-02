@@ -1,18 +1,18 @@
 .food-chat-fab {
   position: fixed;
-  right: max(16px, calc((100vw - var(--phone-max-width)) / 2 + 16px));
+  right: max(14px, calc((100vw - var(--phone-max-width)) / 2 + 14px));
   bottom: calc(74px + env(safe-area-inset-bottom));
   z-index: 25;
   display: grid;
-  width: 76px;
-  height: 60px;
+  width: 48px;
+  height: 48px;
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--color-primary-dark);
   color: #fff;
-  box-shadow: 0 7px 20px rgb(25 100 56 / 24%);
+  box-shadow: 0 6px 16px rgb(25 100 56 / 24%);
   font: inherit;
   cursor: pointer;
   transition: transform var(--motion-fast), box-shadow var(--motion-fast);

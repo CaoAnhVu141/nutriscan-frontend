@@ -201,15 +201,17 @@ export function RegisterPage() {
   return (
     <AppPage navigation={false}>
       <section className="register-page" aria-labelledby="register-title">
-        <button className="back-button" type="button" onClick={handleBack} aria-label="Quay lại">
-          <ArrowLeftIcon className="icon" width="22" height="22" />
-        </button>
+        <div className="auth-top">
+          <button className="back-button" type="button" onClick={handleBack} aria-label="Quay lại">
+            <ArrowLeftIcon className="icon" width="18" height="18" />
+          </button>
 
-        <div className="brand" aria-label="NutriScan">
-          <span className="brand-mark" aria-hidden="true">
-            <BrandIcon className="icon" width="27" height="27" />
-          </span>
-          <span>NutriScan</span>
+          <div className="brand" aria-label="NutriScan">
+            <span className="brand-mark" aria-hidden="true">
+              <BrandIcon className="icon" width="27" height="27" />
+            </span>
+            <span>NutriScan</span>
+          </div>
         </div>
 
         <header className="page-heading">

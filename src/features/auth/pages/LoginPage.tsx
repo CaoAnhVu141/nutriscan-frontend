@@ -139,28 +139,30 @@ const location = useLocation()
         className="register-page login-page"
         aria-labelledby="login-title"
       >
-        <button
-          className="back-button"
-          type="button"
-          onClick={handleBack}
-          aria-label="Quay lại"
-        >
-          <ArrowLeftIcon
-            className="icon"
-            width="22"
-            height="22"
-          />
-        </button>
-
-        <div className="brand" aria-label="NutriScan">
-          <span className="brand-mark" aria-hidden="true">
-            <BrandIcon
+        <div className="auth-top">
+          <button
+            className="back-button"
+            type="button"
+            onClick={handleBack}
+            aria-label="Quay lại"
+          >
+            <ArrowLeftIcon
               className="icon"
-              width="27"
-              height="27"
+              width="18"
+              height="18"
             />
-          </span>
-          <span>NutriScan</span>
+          </button>
+
+          <div className="brand" aria-label="NutriScan">
+            <span className="brand-mark" aria-hidden="true">
+              <BrandIcon
+                className="icon"
+                width="27"
+                height="27"
+              />
+            </span>
+            <span>NutriScan</span>
+          </div>
         </div>
 
         <header className="page-heading">
