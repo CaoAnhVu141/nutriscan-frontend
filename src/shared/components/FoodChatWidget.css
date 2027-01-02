@@ -3,19 +3,17 @@
   right: max(16px, calc((100vw - var(--phone-max-width)) / 2 + 16px));
   bottom: calc(74px + env(safe-area-inset-bottom));
   z-index: 25;
-  display: flex;
-  min-height: 48px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 15px;
+  display: grid;
+  width: 76px;
+  height: 60px;
+  place-items: center;
+  padding: 0;
   border: 0;
   border-radius: 999px;
-  background: #6840a0;
+  background: var(--color-primary-dark);
   color: #fff;
-  box-shadow: 0 7px 20px rgb(65 39 102 / 30%);
+  box-shadow: 0 7px 20px rgb(25 100 56 / 24%);
   font: inherit;
-  font-size: .8rem;
-  font-weight: 850;
   cursor: pointer;
   transition: transform var(--motion-fast), box-shadow var(--motion-fast);
 }
@@ -55,13 +53,14 @@
 
 .food-chat-avatar {
   display: grid;
+  place-items: center;
   width: 42px;
   height: 42px;
   flex: none;
   place-items: center;
   border-radius: 14px;
-  background: #eee5fa;
-  color: #6840a0;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
   font-weight: 900;
 }
 
@@ -94,9 +93,9 @@
 .food-chat-welcome {
   margin: auto 0;
   padding: 16px;
-  border: 1px solid #e4d9f0;
+  border: 1px solid var(--color-success-border);
   border-radius: 17px;
-  background: #f8f4fc;
+  background: var(--color-primary-soft);
 }
 
 .food-chat-welcome strong { color: var(--color-heading); font-size: .92rem; }
@@ -106,10 +105,10 @@
 .food-chat-welcome button {
   min-height: 42px;
   padding: 8px 11px;
-  border: 1px solid #d9c6f2;
+  border: 1px solid var(--color-success-border);
   border-radius: 12px;
   background: #fff;
-  color: #6840a0;
+  color: var(--color-primary-dark);
   font: inherit;
   font-size: .75rem;
   font-weight: 750;
@@ -118,7 +117,7 @@
 
 .food-chat-bubble { max-width: 86%; padding: 10px 12px; border-radius: 15px; background: var(--color-surface-muted); color: var(--color-text); }
 .food-chat-bubble p { margin: 0; font-size: .83rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-.food-chat-user { align-self: flex-end; border-bottom-right-radius: 5px; background: #6840a0; color: #fff; }
+.food-chat-user { align-self: flex-end; border-bottom-right-radius: 5px; background: var(--color-primary-dark); color: #fff; }
 .food-chat-assistant { align-self: flex-start; border-bottom-left-radius: 5px; }
 .food-chat-thinking { margin: 0; color: var(--color-text-muted); font-size: .77rem; }
 
@@ -134,7 +133,7 @@
 .food-chat-form > p { position: absolute; bottom: 66px; max-width: calc(100% - 32px); margin: 0; color: var(--color-error-dark); font-size: .73rem; }
 .food-chat-form textarea { min-height: 44px; max-height: 110px; flex: 1; resize: vertical; padding: 11px 12px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface-muted); color: var(--color-heading); font: inherit; font-size: .86rem; line-height: 1.4; }
 .food-chat-form textarea:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 1px; }
-.food-chat-form > button { width: 46px; height: 46px; flex: none; border: 0; border-radius: 14px; background: #6840a0; color: #fff; font-size: 1.35rem; font-weight: 900; }
+.food-chat-form > button { width: 46px; height: 46px; flex: none; border: 0; border-radius: 14px; background: var(--color-primary-dark); color: #fff; font-size: 1.35rem; font-weight: 900; }
 .food-chat-form > button:disabled { opacity: .45; }
 
 @media (min-width: 431px) {
