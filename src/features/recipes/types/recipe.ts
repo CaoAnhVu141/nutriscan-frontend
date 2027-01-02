@@ -4,6 +4,7 @@ export interface CatalogRecipe {
   id: string
   name: string
   description: string
+  imageUrl?: string | null
   minutes: number
   servings: number
   category: RecipeCategory[]

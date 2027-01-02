@@ -457,7 +457,7 @@ export function RecipesPage() {
             const missing = missingIngredients(recipe, pantryNames)
             return (
               <button className="recipe-card" data-tone={recipe.tone} key={recipe.id} type="button" onClick={() => setSelected({ kind: 'catalog', recipe })}>
-                <span className="recipe-card-art"><RecipeArtwork title={recipe.name} /></span>
+                <span className="recipe-card-art"><RecipeArtwork key={recipe.imageUrl ?? recipe.id} imageUrl={recipe.imageUrl} title={recipe.name} /></span>
                 <span className="recipe-card-copy">
                   <span className="recipe-card-meta">{recipe.minutes} phút · {recipe.servings} khẩu phần</span>
                   <strong>{recipe.name}</strong>
@@ -494,7 +494,7 @@ export function RecipesPage() {
       {selected && <div className="recipe-detail-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null) }}>
         <section ref={detailRef} className="recipe-detail" role="dialog" aria-modal="true" aria-labelledby="recipe-detail-title">
           <div className="recipe-detail-top"><button ref={closeRef} type="button" onClick={() => setSelected(null)} aria-label="Đóng chi tiết món"><ArrowLeftIcon width={22} height={22}/></button><span>{selected.kind === 'catalog' ? 'CÔNG THỨC THAM KHẢO' : 'MÓN CỦA BẠN'}</span><button type="button" onClick={() => setSelected(null)} aria-label="Đóng"><CloseIcon width={20} height={20}/></button></div>
-          <div className="recipe-detail-hero" data-tone={selected.kind === 'catalog' ? selected.recipe.tone : 'sage'}><RecipeArtwork imageUrl={selected.kind === 'saved' ? selected.recipe.imageUrl : undefined} title={selected.kind === 'catalog' ? selected.recipe.name : selected.recipe.title} /></div>
+          <div className="recipe-detail-hero" data-tone={selected.kind === 'catalog' ? selected.recipe.tone : 'sage'}><RecipeArtwork key={selected.recipe.imageUrl ?? `${selected.kind}-${selected.recipe.id}`} imageUrl={selected.recipe.imageUrl} title={selected.kind === 'catalog' ? selected.recipe.name : selected.recipe.title} /></div>
           <div className="recipe-detail-body">
             <h2 id="recipe-detail-title">{selected.kind === 'catalog' ? selected.recipe.name : selected.recipe.title}</h2>
             <p>{selected.recipe.description}</p>

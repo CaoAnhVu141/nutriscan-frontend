@@ -1,4 +1,4 @@
-﻿
+
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ingredientApi } from '@/features/pantry/api/pantryApi'
@@ -204,7 +204,7 @@ function HomeSuggestions({ recipes, catalog, loading, error }: { recipes: SavedR
     detail: recipe.caloriesPerServing == null ? 'Chưa có số liệu dinh dưỡng' : 'Ước tính ' + formatAmount(recipe.caloriesPerServing) + ' kcal/phần',
   })) : catalog.map(recipe => ({
     key: 'catalog-' + recipe.id, href: '/recipes', title: recipe.name, servings: recipe.servings,
-    minutes: recipe.minutes, imageUrl: null, detail: 'Công thức tham khảo',
+    minutes: recipe.minutes, imageUrl: recipe.imageUrl ?? null, detail: 'Công thức tham khảo',
   }))
   return (
     <section className="home-suggestions" aria-labelledby="home-suggestions-title">
